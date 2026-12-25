@@ -2,12 +2,12 @@
 # /etc/caddy/Caddyfile helyére telepíti, és a @FORETACK_DOMAIN@ helyére a
 # domaint írja. A HTTPS-tanúsítványt a Caddy magától kéri és újítja.
 
-# Az évkönyv közös jelszava (ADR 0059 D3). A lenyomat csak a VPS-en, az
-# importált fájlban van; a bootstrap.sh hozza létre, hogy sose hiányozzon.
-(yearbook_password) {
-	basic_auth {
-		import /etc/caddy/evkonyv.users
-	}
+# Az évkönyv belépés nélkül (ADR 0060 D7): egy lap a belépő oldalra visz,
+# a kép és az adatfájl 401. Ugyanaz, akár nincs munkamenet, akár lejárt.
+(yearbook_signed_out) {
+	@document path */ *.html
+	redir @document / 302
+	respond 401
 }
 
 @FORETACK_DOMAIN@ {
@@ -63,8 +63,7 @@
 	}
 
 	# A Lola évkönyve (ADR 0059): statikus lapok, a szerver-kiadástól
-	# független könyvtárból. Az archívum munkamenetével azonnal megnyílik;
-	# e nélkül (app nélküli csapattag) a közös jelszót kéri.
+	# független könyvtárból. Csak az archívum munkamenetével nyílik meg.
 	redir /evkonyv /evkonyv/
 	handle_path /evkonyv/* {
 		root * /srv/evkonyv/oldal
@@ -76,9 +75,8 @@
 		@page not path *.webp
 		header @page Cache-Control "private, no-cache"
 
-		# A szervert csak munkamenet-cookie-val kérdezi, így a jelszavas
-		# belépés egy leállt szervernél is megy. Az Authorization nem jut
-		# el a szerverhez: a /api/auth/me azt eszköz-tokennek venné.
+		# A szervert csak munkamenet-cookie-val kérdezi. Az Authorization
+		# nem jut el hozzá: a /api/auth/me azt eszköz-tokennek venné.
 		@session header Cookie *__Host-ft_session=*
 		handle @session {
 			reverse_proxy 127.0.0.1:8087 {
@@ -90,14 +88,12 @@
 					file_server
 				}
 				handle_response {
-					import yearbook_password
-					file_server
+					import yearbook_signed_out
 				}
 			}
 		}
 		handle {
-			import yearbook_password
-			file_server
+			import yearbook_signed_out
 		}
 	}
 

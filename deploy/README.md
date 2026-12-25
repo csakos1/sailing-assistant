@@ -28,6 +28,7 @@ kerülhet titok, kulcs, adatbázis, mentés, a VPS címe vagy egy kitöltött
 14. [Lokális fejlesztés az élesítés után](#14-lokális-fejlesztés-az-élesítés-után)
 15. [A telefonos app kiadása a legénységnek](#15-a-telefonos-app-kiadása-a-legénységnek)
 16. [Az évkönyv](#16-az-évkönyv)
+17. [A csapat közös jelszava](#17-a-csapat-közös-jelszava)
 
 Jelölések: **[gép]** a fejlesztői gépeden (Arch, zsh, a repó gyökeréből),
 **[VPS]** SSH-n a VPS-en, **[telefon]** a Pixelen, **[böngésző]** a
@@ -47,7 +48,6 @@ gépeden.
 | `auth-secret` (HMAC-titok) | VPS `/var/lib/foretack/`, a mentésben a gépeden | **nem** |
 | `stw-corrections.json` | VPS `/etc/foretack/` | nem |
 | Az évkönyv lapjai | VPS `/srv/evkonyv/oldal/`, a csomagja a gépeden | **nem** |
-| Az évkönyv jelszavának lenyomata | VPS `/etc/caddy/evkonyv.users` | **nem** |
 | Éjszakai mentés, 3 nap | VPS `/var/backups/foretack/` | nem |
 | Lehúzott mentés, 7 nap | gépen `~/Documents/develop/hajo/backup/vps/` | nem |
 | Helyreállító kódok, admin sudo-jelszó | jelszókezelő | **nem** |
@@ -902,7 +902,8 @@ sudo systemctl enable --now foretack-archive
 
 6. A 9. pont ellenőrzései, majd a 11.1 (egy mentés kézzel) és a 11.3 (a
    lehúzás) próbája.
-7. Az évkönyv a 16.1 és a 16.2 szerint: a mentésben nincs benne.
+7. Az évkönyv a 16.1 szerint: a mentésben nincs benne. A közös jelszó az
+   `auth.sqlite`-ban van, azt a mentés visszahozza.
 
 A fiókok, a telefonok és a kódok így megmaradnak; a böngészőkben újra be
 kell lépni, ha a munkamenetük a mentés után jött létre.
@@ -1036,9 +1037,9 @@ szólj, és nézzük meg a 15.1-et.
 ## 16. Az évkönyv
 
 A Lola évkönyve statikus lapok gyűjteménye a
-`https://lola.foretack.hu/evkonyv/` címen (ADR 0059). Az archívumba
-belépve azonnal megnyílik, anélkül közös jelszót kér; a felhasználónév
-`lola`. Külön projektben készül, onnan a `lola_evkonyv_szerver.zip` jön.
+`https://lola.foretack.hu/evkonyv/` címen (ADR 0059). Csak az archívumba
+belépve nyílik meg; belépés nélkül a belépő oldalra visz. Külön projektben
+készül, onnan a `lola_evkonyv_szerver.zip` jön.
 
 **A csomagot a repón kívül bontsd ki.** A teljes forráscsomag
 (`lola_evkonyv_web.zip`) a VPS-re se kerüljön: benne van az archívum
@@ -1062,35 +1063,74 @@ rsync -rtv --delete --chmod=D755,F644 -e "ssh -i $VPS_SSH_KEY" \
 böngésző gyorsítótárában maradhatnak, ezért egy megváltozott kép új nevet
 kapjon.
 
-### 16.2 A közös jelszó [VPS]
+### 16.2 Ellenőrzés
 
-Beállítás előtt egy véletlen jelszó zárja. Legyen hosszú és ékezet
-nélküli (az ékezetet a böngészők eltérően küldhetik). A parancs kétszer
-kéri, a képernyőn nem látszik, és a parancstörténetbe sem kerül.
-
-```bash
-sudo -v
-H=$(caddy hash-password) && printf 'lola %s\n' "$H" |
-  sudo tee /etc/caddy/evkonyv.users >/dev/null; unset H
-sudo systemctl reload caddy && systemctl is-active caddy
-```
-
-A jelszócsere ugyanez. Hibás fájlnál a `reload` elbukik, és a régi
-beállítás marad érvényben. Az archívumon át belépőket a csere nem érinti.
-
-### 16.3 Ellenőrzés [gép]
+**[gép]** Belépés nélkül semmi nem jöhet le:
 
 ```zsh
-cd ~/Documents/develop/hajo/evkonyv/lola_evkonyv_szerver
-bash ellenoriz.sh https://lola.foretack.hu/evkonyv/ --mind
+for p in "" tolnay/data.json img/borito-l.webp; do
+  curl -s -o /dev/null -w "%{http_code} $p\n" "https://lola.foretack.hu/evkonyv/$p"
+done
+# 302 (a belépő oldalra), 401, 401
 ```
 
-Várt vége: `MINDEN JÓ`. A jelszót megkérdezi, nem tárolja. **[böngésző]**
-Az archívumba belépve a „LOLA ÉVKÖNYV 2026" gomb jelszó nélkül nyissa
-meg; privát ablakban a cím jelszót kérjen.
+**[böngésző]** Az archívumba belépve a „LOLA ÉVKÖNYV 2026" gomb nyissa
+meg, képekkel együtt.
 
-### 16.4 Visszaállás egy előző változatra
+### 16.3 Visszaállás egy előző változatra
 
 Frissítés előtt **[VPS]**
 `rm -rf /srv/evkonyv/elozo && cp -a /srv/evkonyv/oldal /srv/evkonyv/elozo`,
 visszaálláskor `rsync -a --delete /srv/evkonyv/elozo/ /srv/evkonyv/oldal/`.
+
+---
+
+## 17. A csapat közös jelszava
+
+A csapat a `https://lola.foretack.hu` oldalon egyetlen közös jelszóval lép
+be (ADR 0060). Mindent lát, az évkönyvet is, de csak olvas. A weben a neve
+„Fiók".
+
+### 17.1 Beállítás és csere [VPS]
+
+```bash
+sudo -u foretack /opt/foretack/current/bin/set_shared_password \
+  --auth-db /var/lib/foretack/auth.sqlite
+```
+
+Kétszer kéri, és nem látszik. Legalább 12 karakter; legyen több, egymáshoz
+nem kötődő szó, és ne a hajó, a verseny vagy az évszám: a cím nyilvános,
+és ezeket próbálnák először. A szerver futhat közben, újraindítás nem
+kell.
+
+**A csere mindenkit kiléptet**, aki a közös jelszóval volt bent. Ezzel
+zárható ki, aki már nem tartozik a csapathoz.
+
+### 17.2 Azonnali letiltás [telefon]
+
+„Legénység" → „Fiók" → eltávolítás. A jelszó és a munkamenetek azonnal
+megszűnnek. Újra bekapcsolni a 17.1-gyel lehet.
+
+### 17.3 Ki és honnan lépett be
+
+**[telefon]** „Webes belépések" → `FIÓK`: az élő munkamenetek böngészővel,
+IP-címmel, várossal és idővel, soronként kiléptethetők. A nevet a közös
+jelszó nem mondja meg.
+
+**[VPS]** Az elmúlt 30 nap minden belépése, a már kiléptetetteké is (az
+idő UTC):
+
+```bash
+sudo -u foretack sqlite3 -box /var/lib/foretack/auth.sqlite "
+  select datetime(e.created_at_ms / 1000, 'unixepoch') as mikor,
+         u.name as fiok, e.method as mod, e.ip, e.city as varos,
+         e.browser as bongeszo, e.os
+  from login_events e join users u on u.id = e.user_id
+  order by e.created_at_ms desc limit 50;"
+```
+
+### 17.4 Ha valaki nem tud belépni
+
+Öt hibás próba után az ő hálózata vár, 1 perctől legfeljebb 1 óráig; a
+többieket ez nem érinti. A szerver újraindítása
+(`sudo systemctl restart foretack-archive`) nullázza a várakozást.
