@@ -26,6 +26,7 @@ import 'package:foretack_web/race_log/widgets/log_load_error.dart';
 import 'package:foretack_web/race_log/widgets/log_period_band.dart';
 import 'package:foretack_web/race_log/widgets/log_view_toggle.dart';
 import 'package:foretack_web/season_stats/season_stats_screen.dart';
+import 'package:foretack_web/yearbook/yearbook_button.dart';
 import 'package:race_archive_api/race_archive_api.dart';
 
 /// A webes Versenynapló, Lista és Táblázat nézettel (ADR 0047 D8, ADR
@@ -158,6 +159,7 @@ class _RaceLogBody extends ConsumerWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
+        const YearbookButton(),
         LogPeriodBand(
           view: view,
           // A nézetváltó a listát vezérli, ezért a lista fején áll (ADR

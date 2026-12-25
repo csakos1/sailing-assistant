@@ -1278,5 +1278,13 @@
   "logEmptyCrew": "Még nincs verseny az archívumban.",
   "@logEmptyCrew": {
     "description": "Az üres archívum szövege a legénységnek, feltöltésre hívás nélkül."
+  },
+  "yearbookTitleCaps": "LOLA ÉVKÖNYV 2026",
+  "@yearbookTitleCaps": {
+    "description": "Az évkönyv gombjának címe a napló tetején, a borító felirata (ADR 0059 D5)."
+  },
+  "yearbookOpen": "Lapozz bele",
+  "@yearbookOpen": {
+    "description": "Az évkönyv gombjának belső felirata, az évkönyv borítójának gombjáról (ADR 0059 D5)."
   }
 }

@@ -10,6 +10,7 @@ import 'package:foretack_web/app/file_download_provider.dart';
 import 'package:foretack_web/app/foretack_web_app.dart';
 import 'package:foretack_web/app/web_layout.dart';
 import 'package:foretack_web/race_log/widgets/log_view_toggle.dart';
+import 'package:foretack_web/yearbook/yearbook_button.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:race_archive_api/race_archive_api.dart';
@@ -32,6 +33,11 @@ void main() {
     Future<http.Response> Function(http.Request request) handler, {
     FileDownloader download = _ignoreDownload,
   }) async {
+    // A ListView lustan epit: minden sornak a lathato reszbe kell fernie.
+    tester.view
+      ..physicalSize = const Size(1280, 1000)
+      ..devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       ProviderScope(
         overrides: [
@@ -183,6 +189,21 @@ void main() {
     final count = tester.getRect(find.text('2 VERSENY'));
     expect(toggle.top, greaterThanOrEqualTo(WebLayout.appBarHeight));
     expect(toggle.center.dy, closeTo((year.top + count.bottom) / 2, 1));
+  });
+
+  testWidgets('the yearbook button sits between the app bar and the years', (
+    tester,
+  ) async {
+    // ACT
+    await pumpApp(tester, (request) => serving(summaries));
+
+    // ASSERT (ADR 0059 D5)
+    final button = tester.getRect(find.byType(YearbookButton));
+    expect(button.top, WebLayout.appBarHeight);
+    expect(
+      button.bottom,
+      lessThanOrEqualTo(tester.getRect(find.text('2026')).top),
+    );
   });
 
   testWidgets('downloads the export from the app bar', (tester) async {

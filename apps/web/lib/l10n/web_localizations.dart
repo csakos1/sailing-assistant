@@ -1833,6 +1833,18 @@ abstract class WebLocalizations {
   /// In hu, this message translates to:
   /// **'Még nincs verseny az archívumban.'**
   String get logEmptyCrew;
+
+  /// Az évkönyv gombjának címe a napló tetején, a borító felirata (ADR 0059 D5).
+  ///
+  /// In hu, this message translates to:
+  /// **'LOLA ÉVKÖNYV 2026'**
+  String get yearbookTitleCaps;
+
+  /// Az évkönyv gombjának belső felirata, az évkönyv borítójának gombjáról (ADR 0059 D5).
+  ///
+  /// In hu, this message translates to:
+  /// **'Lapozz bele'**
+  String get yearbookOpen;
 }
 
 class _WebLocalizationsDelegate

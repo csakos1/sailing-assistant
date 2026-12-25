@@ -42,3 +42,15 @@ dev_dependencies:
 flutter:
   generate: true
   uses-material-design: true
+  # Az évkönyv gombjának betűje (ADR 0059 D5): a Saira két statikus,
+  # magyar karakterkészletre szűkített példánya. A 900-as a 75%-os
+  # (keskeny) szélesség, ahogy az évkönyv címeinél.
+  assets:
+    - assets/fonts/OFL-Saira.txt
+  fonts:
+    - family: Saira
+      fonts:
+        - asset: assets/fonts/Saira-SemiBold.ttf
+          weight: 600
+        - asset: assets/fonts/Saira-CondensedBlack.ttf
+          weight: 900
