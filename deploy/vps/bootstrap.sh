@@ -18,7 +18,8 @@
 #      (a szerver) és a foretack-pull (csak a mentések olvasása);
 #   4. könyvtárak, a szerveroldali titok, az alap STW-korrekció;
 #   5. a foretack-activate, -backup, -geoip szkriptek és a sudoers-szabály;
-#   6. systemd unitok és timerek, a Caddyfile, a telefonos app könyvtára;
+#   6. systemd unitok és timerek, a Caddyfile, a telefonos app és az
+#      évkönyv könyvtára;
 #   7. tűzfal; végül az SSH szigorítása (csak kulcs, root nem léphet be).
 #
 # Az utolsó lépés után root-ként nem lehet SSH-n belépni: előtte egy
@@ -126,12 +127,19 @@ install_config() {
   # A telefonos app könyvtára (ADR 0053 D4): az admin tölti fel, a Caddy
   # olvassa. Itt jön létre, hogy egy --config-only futás is pótolja.
   install -d -m 0755 -o "$admin" -g "$admin" /srv/foretack-app
+
+  # Az évkönyv (ADR 0059 D1): a lapokat az admin tölti fel.
+  install -d -m 0755 -o "$admin" -g "$admin" /srv/evkonyv
+
   sed "s/@FORETACK_DOMAIN@/$domain/g" "$script_dir/Caddyfile" \
     >/etc/caddy/Caddyfile.new
   caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.new
   mv /etc/caddy/Caddyfile.new /etc/caddy/Caddyfile
   systemctl enable caddy
   systemctl reload-or-restart caddy
+  # Az évkönyv külön jelszava megszűnt (ADR 0060 D7); csak az új beállítás
+  # betöltése után törölhető.
+  rm -f /etc/caddy/evkonyv.users
 }
 
 if [[ "$config_only" == true ]]; then

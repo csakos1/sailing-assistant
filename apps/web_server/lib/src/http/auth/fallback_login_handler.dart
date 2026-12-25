@@ -1,6 +1,7 @@
 import 'package:race_archive_api/race_archive_api.dart';
 import 'package:shared/shared.dart';
 import 'package:shelf/shelf.dart';
+import 'package:web_server/src/auth/client_network.dart';
 import 'package:web_server/src/auth/fallback_login_service.dart';
 import 'package:web_server/src/auth/rate_limiter.dart';
 import 'package:web_server/src/auth/session_service.dart';
@@ -11,29 +12,40 @@ import 'package:web_server/src/http/auth/private_json_response.dart';
 import 'package:web_server/src/http/auth/rate_limited_response.dart';
 import 'package:web_server/src/http/json_response.dart';
 
-/// `POST /api/auth/fallback-login`: tartalék belépés a weben jelszóval
-/// vagy helyreállító kóddal (ADR 0051 D6, Addendum 6 N2, N3).
+// Az összesített korlátnak egyetlen kulcsa van.
+const String _everyNetwork = '*';
+
+/// `POST /api/auth/fallback-login`: belépés a weben a közös jelszóval, vagy
+/// az `owner` jelszavával, illetve helyreállító kódjával (ADR 0051 D6,
+/// Addendum 6 N2, N3; ADR 0060 D2).
 ///
 /// Siker: `200`, a fiók és a session cookie. Minden rossz szöveg ugyanaz
 /// a `401`; a várakozás alatt `429` és `Retry-After`.
 class FallbackLoginHandler {
-  /// Handler a [service] fölött; az IP-korlát a [limiter].
+  /// Handler a [service] fölött; a [limiter] hálózatonként, a
+  /// [totalLimiter] összesen korlátoz.
   const FallbackLoginHandler({
     required FallbackLoginService service,
     required SessionService sessions,
     required RateLimiter limiter,
+    required RateLimiter totalLimiter,
   }) : _service = service,
        _sessions = sessions,
-       _limiter = limiter;
+       _limiter = limiter,
+       _totalLimiter = totalLimiter;
 
   final FallbackLoginService _service;
   final SessionService _sessions;
   final RateLimiter _limiter;
+  final RateLimiter _totalLimiter;
 
   /// A belépés.
   Future<Response> call(Request request) async {
     final browser = browserOriginOf(request);
-    final limited = rateLimitedResponse(_limiter, browser.ip);
+    // A saját korlátján fennakadó hálózat az összesítettből már nem fogyaszt.
+    final limited =
+        rateLimitedResponse(_limiter, clientNetworkOf(browser.ip)) ??
+        rateLimitedResponse(_totalLimiter, _everyNetwork);
     if (limited != null) return limited;
     final FallbackLogin login;
     switch (await readDecodedBody(request, decodeFallbackLogin)) {

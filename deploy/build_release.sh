@@ -20,6 +20,7 @@ entry_points=(
   create_owner_enrollment
   revoke_device
   end_sessions
+  set_shared_password
   build_geoip
   import_race_db
   refresh_race_stats

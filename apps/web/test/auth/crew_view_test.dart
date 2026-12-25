@@ -7,6 +7,7 @@ import 'package:foretack_ui/foretack_ui.dart';
 import 'package:foretack_web/api/archive_api_client.dart';
 import 'package:foretack_web/app/api_providers.dart';
 import 'package:foretack_web/app/foretack_web_app.dart';
+import 'package:foretack_web/yearbook/yearbook_button.dart';
 import 'package:http/http.dart' as http;
 import 'package:http/testing.dart';
 import 'package:race_archive_api/race_archive_api.dart';
@@ -68,6 +69,7 @@ void main() {
     // ASSERT
     expect(find.text('Gergo'), findsOneWidget);
     expect(find.text('Statisztika'), findsOneWidget);
+    expect(find.byType(YearbookButton), findsOneWidget);
     expect(find.text('Új verseny'), findsNothing);
     expect(find.text('Feltöltés'), findsNothing);
     expect(find.text('Export'), findsNothing);

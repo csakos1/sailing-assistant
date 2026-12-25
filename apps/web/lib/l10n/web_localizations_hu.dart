@@ -917,10 +917,7 @@ class WebLocalizationsHu extends WebLocalizations {
   String get signInBackToQr => 'Vissza a QR-kódhoz';
 
   @override
-  String get signInUseFallback => 'Belépés jelszóval vagy helyreállító kóddal';
-
-  @override
-  String get signInFallbackLabelCaps => 'JELSZÓ VAGY HELYREÁLLÍTÓ KÓD';
+  String get signInFallbackLabelCaps => 'VAGY JELSZÓVAL';
 
   @override
   String get signInSubmit => 'Belépés';
@@ -951,4 +948,10 @@ class WebLocalizationsHu extends WebLocalizations {
 
   @override
   String get logEmptyCrew => 'Még nincs verseny az archívumban.';
+
+  @override
+  String get yearbookTitleCaps => 'LOLA ÉVKÖNYV 2026';
+
+  @override
+  String get yearbookOpen => 'Lapozz bele';
 }

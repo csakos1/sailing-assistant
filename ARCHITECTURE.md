@@ -5679,6 +5679,11 @@ A 14. kör hexáinak token-leképezése az ADR 0048 Addendum 1 G7-ben van.
 - Szeletek: S7a napló, S7b részletező, S7c szerkesztők, S7d feltöltés,
   S7e táblázat.
 
+**Az évkönyv gombja (ADR 0059 D5):** a napló AppBarja és évsávja között,
+a tartalom teljes szélességében (`YearbookButton`). Szándékosan az évkönyv
+színeivel és betűjével (`YearbookStyle`, Saira), nem a design-rendszeréből.
+Új böngészőlapon nyit.
+
 **Közös widgetek (Addendum 5):**
 - A `foretack_ui` adja a napló sorát, hónap-fejlécét és stat-csíkját, a
   státusz-csíkot, a bója-sort, a `TrackStatsRow`-t, a `TrackMap`-et és
@@ -5835,6 +5840,13 @@ A 14. kör hexáinak token-leképezése az ADR 0048 Addendum 1 G7-ben van.
     akció-kihíváson mennek; a szalag induláskor, előtérben és a
     kezelőképernyőkről visszatérve frissül; a szerver a helyreállító
     kódok generálási idejét is kiadja (Addendum 10).
+  - **a csapat közös jelszava (ADR 0060):** egyetlen, „Fiók" nevű `crew`
+    fiók, csak olvas; a VPS-en a `set_shared_password` CLI állítja be, a
+    csere a munkameneteit lezárja. A belépései IP-vel, hellyel és
+    böngészővel a telefon „Webes belépések" listájába kerülnek, gyanús
+    jelzés nélkül. A hibás próbák várakozása hálózatonként számít, minden
+    hálózatról együtt óránként 100 próba fér bele. A belépő oldalon a QR
+    alatt a jelszómező is látszik.
 - **Üzemeltetés (ADR 0047 D10, ADR 0052):**
   - a `https://lola.foretack.hu` egy Linode 2 GB-os VPS-en (Ubuntu 24.04
     LTS, Frankfurt); natív Caddy automatikus HTTPS-sel,
@@ -5864,6 +5876,11 @@ A 14. kör hexáinak token-leképezése az ADR 0048 Addendum 1 G7-ben van.
     `https://lola.foretack.hu/app/foretack.apk` linkről tölthető le, a
     szerver-kiadástól független könyvtárból (élesítve 2026-10-09,
     `0.2.0+2`; a telefonos UI-frissítés `0.3.0+3`-ként 2026-10-12);
+  - a Lola évkönyve (ADR 0059) statikus lapokként az `/evkonyv/` alatt, a
+    `/srv/evkonyv/oldal`-ból, a szerver-kiadástól függetlenül; a tartalma
+    nincs a repóban. Csak az archívum munkamenetével nyílik meg (a Caddy
+    a `GET /api/auth/me`-t kérdezi), anélkül a belépő oldalra visz; saját
+    CSP-je van, az archívumé nem változik;
   - nincs Docker.
 
 ### 20.6 Nem része v1-nek

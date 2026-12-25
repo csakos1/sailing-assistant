@@ -3,8 +3,9 @@ import 'dart:typed_data';
 import 'package:race_archive_api/race_archive_api.dart';
 import 'package:shared/shared.dart';
 import 'package:web_server/src/auth/account_info_of.dart';
+import 'package:web_server/src/auth/client_network.dart';
 import 'package:web_server/src/auth/enrollment_service.dart';
-import 'package:web_server/src/auth/fallback_backoff.dart';
+import 'package:web_server/src/auth/fallback_backoffs.dart';
 import 'package:web_server/src/auth/password_hasher.dart';
 import 'package:web_server/src/auth/recovery_codes.dart';
 import 'package:web_server/src/auth/session_service.dart';
@@ -17,17 +18,21 @@ import 'package:web_server/src/auth_db/user_repository.dart';
 /// Egy sikeres tartalék belépés: a fiók és a session tokenje.
 typedef FallbackSignIn = ({AccountInfo account, String session});
 
+/// A beírt szöveghez tartozó fiók és a belépés módja.
+typedef _Match = ({AuthUser user, LoginMethod method});
+
 // Egy olyan „kód-hash", amely egy valódi kódé sem lehet (a valódiak 32
 // bájtos HMAC-ok): a nem kód alakú szövegre is fut egy keresés.
 final Uint8List _absentCodeDigest = Uint8List(1);
 
-/// A tartalék belépés jelszóval vagy helyreállító kóddal, csak az
-/// `owner`-nek (ADR 0051 D6, Addendum 3 K10, Addendum 6 N2, N3).
+/// Belépés a weben egy mezővel (ADR 0051 D6, Addendum 3 K10, Addendum 6
+/// N2, N3; ADR 0060 D2): a csapat közös jelszavával, vagy az `owner`
+/// jelszavával, illetve helyreállító kódjával.
 ///
-/// Minden hiba ugyanaz a `NotAuthenticated`, és minden próbálkozás
-/// pontosan egy argon2id-ellenőrzést és egy kód-keresést futtat: sem a
-/// válasz, sem az idő nem árulja el, van-e jelszó, kódot próbáltak-e, vagy
-/// létezik-e `owner`.
+/// Minden hiba ugyanaz a `NotAuthenticated`, és minden sikertelen
+/// próbálkozás pontosan két argon2id-ellenőrzést és egy kód-keresést
+/// futtat: sem a válasz, sem az idő nem árulja el, van-e jelszó vagy közös
+/// fiók, kódot próbáltak-e, vagy létezik-e `owner`.
 class FallbackLoginService {
   /// Szolgáltatás a fiókok, a kódok és a sessionök fölött.
   FallbackLoginService({
@@ -36,17 +41,17 @@ class FallbackLoginService {
     required RecoveryCodeDigest digestRecoveryCode,
     required PasswordHasher hasher,
     required SessionService sessions,
-    required FallbackBackoff backoff,
+    required FallbackBackoffs backoffs,
     DateTime Function() now = utcNow,
   }) : _users = users,
        _recoveryCodes = recoveryCodes,
        _digestRecoveryCode = digestRecoveryCode,
        _hasher = hasher,
        _sessions = sessions,
-       _backoff = backoff,
+       _backoffs = backoffs,
        _now = now {
-    // A rögzített hash már most készül: az első próbálkozás így sem fut két
-    // argon2id-et, az idő nem árulja el, hogy nincs jelszó (K10). Az
+    // A rögzített hash már most készül: az első próbálkozás így sem fut
+    // eggyel többet, az idő nem árulja el, hogy nincs jelszó (K10). Az
     // `ignore` csak a kezeletlen hibát nyeli el; a későbbi `await` látja.
     _placeholderHash.ignore();
   }
@@ -56,7 +61,7 @@ class FallbackLoginService {
   final RecoveryCodeDigest _digestRecoveryCode;
   final PasswordHasher _hasher;
   final SessionService _sessions;
-  final FallbackBackoff _backoff;
+  final FallbackBackoffs _backoffs;
   final DateTime Function() _now;
 
   // Egy rögzített hash a jelszó nélküli esetre; egyszer készül, induláskor,
@@ -73,37 +78,50 @@ class FallbackLoginService {
     String secret, {
     required SessionOrigin browser,
   }) async {
-    final wait = _backoff.tryBegin();
+    final backoff = _backoffs.of(clientNetworkOf(browser.ip));
+    final wait = backoff.tryBegin();
     if (wait != null) return Err(TooManyAttempts(_roundUpSeconds(wait)));
-    var isSuccess = false;
-    final AuthUser owner;
-    final bool isCode;
+    _Match? match;
     try {
-      final candidate = await _users.owner();
-      final isPassword = await _matchesPassword(secret, candidate);
-      isCode = await _consumesCode(secret, candidate);
-      if (candidate == null || (!isPassword && !isCode)) {
-        return const Err(NotAuthenticated());
-      }
-      owner = candidate;
-      isSuccess = true;
+      match = await _matchOf(secret);
     } finally {
       // Egy váratlan hiba is próbálkozásnak számít: a foglalás nem
       // maradhat nyitva.
-      _backoff.end(isSuccess: isSuccess);
+      backoff.end(isSuccess: match != null);
     }
+    if (match == null) return const Err(NotAuthenticated());
+    final (:user, :method) = match;
     final session = await _sessions.start(
-      userId: owner.id,
-      method: isCode ? LoginMethod.recoveryCode : LoginMethod.password,
+      userId: user.id,
+      method: method,
       origin: browser,
+      isShared: user.isShared,
     );
-    return Ok((account: accountInfoOf(owner), session: session));
+    return Ok((account: accountInfoOf(user), session: session));
+  }
+
+  // A közös jelszó az első. Ha az `owner` ugyanazt a jelszót állítaná be,
+  // így a kevesebb jogú fiók nyílik meg, nem a csapat kap szerkesztést.
+  Future<_Match?> _matchOf(String secret) async {
+    final shared = await _users.sharedAccount();
+    final isSharedPassword = await _matchesPassword(secret, shared);
+    if (shared != null && isSharedPassword) {
+      return (user: shared, method: LoginMethod.password);
+    }
+    final owner = await _users.owner();
+    final isPassword = await _matchesPassword(secret, owner);
+    final isCode = await _consumesCode(secret, owner);
+    if (owner == null || (!isPassword && !isCode)) return null;
+    return (
+      user: owner,
+      method: isCode ? LoginMethod.recoveryCode : LoginMethod.password,
+    );
   }
 
   // Mindig pontosan egy argon2id: a valódi hash ellen, ha van jelszó és a
   // szöveg elfogadható hosszú; különben a rögzített hash ellen.
-  Future<bool> _matchesPassword(String secret, AuthUser? owner) async {
-    final stored = owner == null ? null : await _users.passwordHashOf(owner.id);
+  Future<bool> _matchesPassword(String secret, AuthUser? user) async {
+    final stored = user == null ? null : await _users.passwordHashOf(user.id);
     final comparable = stored != null && isAcceptablePassword(secret)
         ? stored
         : null;

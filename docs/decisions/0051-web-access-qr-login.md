@@ -201,6 +201,10 @@ használ VPN-t), csak jelzés jön róla (D7).
 
 ### D6 — Tartalék belépés, csak az `owner`-nek (felhasználói döntés)
 
+> **Kiegészítette az ADR 0060** (2026-12-25): a csapatnak egy közös,
+> csak olvasó fiókja van saját jelszóval, és a hibás próbák várakozása
+> hálózatonként számít. A tagoknak továbbra sincs jelszavuk.
+
 - **Csak az `owner`-nek van tartalék belépése.** A legénységi tag, aki
   elveszti a telefonját, új csatlakozási kérelmet küld, amelyet az
   `owner` a meglévő tagjához köt (D3).

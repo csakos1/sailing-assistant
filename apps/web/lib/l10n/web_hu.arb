@@ -1228,15 +1228,11 @@
   },
   "signInBackToQr": "Vissza a QR-kódhoz",
   "@signInBackToQr": {
-    "description": "Link vissza a QR-belépéshez (17c, 17d-1, 17e)."
+    "description": "Link vissza a QR-belépéshez (17c, 17d-1)."
   },
-  "signInUseFallback": "Belépés jelszóval vagy helyreállító kóddal",
-  "@signInUseFallback": {
-    "description": "Link a tartalék belépéshez (17a)."
-  },
-  "signInFallbackLabelCaps": "JELSZÓ VAGY HELYREÁLLÍTÓ KÓD",
+  "signInFallbackLabelCaps": "VAGY JELSZÓVAL",
   "@signInFallbackLabelCaps": {
-    "description": "A tartalék mező címkéje (17e-1, verzál)."
+    "description": "A QR alatti jelszómező címkéje (verzál, ADR 0060 D6). A helyreállító kódot is ez a mező fogadja."
   },
   "signInSubmit": "Belépés",
   "@signInSubmit": {
@@ -1278,5 +1274,13 @@
   "logEmptyCrew": "Még nincs verseny az archívumban.",
   "@logEmptyCrew": {
     "description": "Az üres archívum szövege a legénységnek, feltöltésre hívás nélkül."
+  },
+  "yearbookTitleCaps": "LOLA ÉVKÖNYV 2026",
+  "@yearbookTitleCaps": {
+    "description": "Az évkönyv gombjának címe a napló tetején, a borító felirata (ADR 0059 D5)."
+  },
+  "yearbookOpen": "Lapozz bele",
+  "@yearbookOpen": {
+    "description": "Az évkönyv gombjának belső felirata, az évkönyv borítójának gombjáról (ADR 0059 D5)."
   }
 }

@@ -1762,22 +1762,16 @@ abstract class WebLocalizations {
   /// **'Nincs kapcsolat a szerverrel'**
   String get signInOffline;
 
-  /// Link vissza a QR-belépéshez (17c, 17d-1, 17e).
+  /// Link vissza a QR-belépéshez (17c, 17d-1).
   ///
   /// In hu, this message translates to:
   /// **'Vissza a QR-kódhoz'**
   String get signInBackToQr;
 
-  /// Link a tartalék belépéshez (17a).
+  /// A QR alatti jelszómező címkéje (verzál, ADR 0060 D6). A helyreállító kódot is ez a mező fogadja.
   ///
   /// In hu, this message translates to:
-  /// **'Belépés jelszóval vagy helyreállító kóddal'**
-  String get signInUseFallback;
-
-  /// A tartalék mező címkéje (17e-1, verzál).
-  ///
-  /// In hu, this message translates to:
-  /// **'JELSZÓ VAGY HELYREÁLLÍTÓ KÓD'**
+  /// **'VAGY JELSZÓVAL'**
   String get signInFallbackLabelCaps;
 
   /// A tartalék űrlap gombja (17e-1).
@@ -1833,6 +1827,18 @@ abstract class WebLocalizations {
   /// In hu, this message translates to:
   /// **'Még nincs verseny az archívumban.'**
   String get logEmptyCrew;
+
+  /// Az évkönyv gombjának címe a napló tetején, a borító felirata (ADR 0059 D5).
+  ///
+  /// In hu, this message translates to:
+  /// **'LOLA ÉVKÖNYV 2026'**
+  String get yearbookTitleCaps;
+
+  /// Az évkönyv gombjának belső felirata, az évkönyv borítójának gombjáról (ADR 0059 D5).
+  ///
+  /// In hu, this message translates to:
+  /// **'Lapozz bele'**
+  String get yearbookOpen;
 }
 
 class _WebLocalizationsDelegate

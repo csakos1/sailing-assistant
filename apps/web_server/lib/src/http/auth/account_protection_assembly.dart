@@ -1,7 +1,7 @@
 import 'package:web_server/src/auth/account_security_service.dart';
 import 'package:web_server/src/auth/device_action_service.dart';
 import 'package:web_server/src/auth/enrollment_service.dart';
-import 'package:web_server/src/auth/fallback_backoff.dart';
+import 'package:web_server/src/auth/fallback_backoffs.dart';
 import 'package:web_server/src/auth/fallback_login_service.dart';
 import 'package:web_server/src/auth/login_banner_service.dart';
 import 'package:web_server/src/auth/password_hasher.dart';
@@ -39,6 +39,7 @@ AccountProtection assembleAccountProtection({
   required RecoveryCodeDigest digestRecoveryCode,
   required PasswordHasher hasher,
   required RateLimiter fallbackLimiter,
+  required RateLimiter totalFallbackLimiter,
   required RandomBytes randomBytes,
   required DateTime Function() now,
 }) {
@@ -57,11 +58,12 @@ AccountProtection assembleAccountProtection({
           digestRecoveryCode: digestRecoveryCode,
           hasher: hasher,
           sessions: sessions,
-          backoff: FallbackBackoff(now: now),
+          backoffs: FallbackBackoffs(now: now),
           now: now,
         ),
         sessions: sessions,
         limiter: fallbackLimiter,
+        totalLimiter: totalFallbackLimiter,
       ),
       accountSecurity: AccountSecurityHandler(
         service: AccountSecurityService(

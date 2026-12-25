@@ -14,11 +14,12 @@ final class AuthRateLimits {
     required this.actionChallenges,
     required this.joinRequests,
     required this.fallbackLogins,
+    required this.allFallbackLogins,
   });
 
   /// A D8 számai: végpontonként IP-nként percenként 10, a csatlakozási
-  /// kérelem óránként 3 (Addendum 5 M12), a tartalék belépés óránként 20
-  /// (Addendum 6 N3).
+  /// kérelem óránként 3 (Addendum 5 M12), a jelszavas belépés óránként 20
+  /// (Addendum 6 N3), minden hálózatról összesen 100 (ADR 0060 D4).
   factory AuthRateLimits.standard({DateTime Function() now = utcNow}) {
     RateLimiter perMinute() =>
         RateLimiter(limit: 10, window: const Duration(minutes: 1), now: now);
@@ -36,6 +37,11 @@ final class AuthRateLimits {
       ),
       fallbackLogins: RateLimiter(
         limit: 20,
+        window: const Duration(hours: 1),
+        now: now,
+      ),
+      allFallbackLogins: RateLimiter(
+        limit: 100,
         window: const Duration(hours: 1),
         now: now,
       ),
@@ -63,6 +69,10 @@ final class AuthRateLimits {
   /// Csatlakozási kérelem a fiók nélküli telefonról.
   final RateLimiter joinRequests;
 
-  /// Tartalék belépés a weben (a fiók-szintű várakozás mellett).
+  /// Jelszavas belépés a weben, hálózatonként (a várakozás mellett).
   final RateLimiter fallbackLogins;
+
+  /// Jelszavas belépés minden hálózatról együtt: a sok címről jövő
+  /// jelszó-próbálgatás ellen, amit a hálózatonkénti korlát nem lát.
+  final RateLimiter allFallbackLogins;
 }

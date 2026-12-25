@@ -8,7 +8,8 @@ import 'auth_fixtures.dart';
 import 'fake_auth_server.dart';
 
 // A belepo kepernyo a teljes appon at (ADR 0051 Addendum 7 P4, P5, P8):
-// a QR-belepes szakaszai a teszt orajaval, es a tartalek urlap.
+// a QR-belepes szakaszai a teszt orajaval, es alatta a jelszavas urlap
+// (ADR 0060 D6).
 
 void main() {
   const pollStep = Duration(milliseconds: 1500);
@@ -27,6 +28,7 @@ void main() {
       expect(find.text('Lola versenyarchívum'), findsOneWidget);
       expect(find.byType(QrCodeImage), findsOneWidget);
       expect(find.text('Olvasd be a Foretack appal'), findsOneWidget);
+      expect(find.text('Vissza a QR-kódhoz'), findsNothing);
       expect(find.text('1:00'), findsOneWidget);
       expect(server.archiveRequests, 0);
 
@@ -181,15 +183,43 @@ void main() {
     });
   });
 
-  group('fallback sign-in', () {
-    Future<void> openFallback(
-      WidgetTester tester,
-      FakeAuthServer server,
-    ) async {
+  group('password sign-in', () {
+    testWidgets('sits under the QR on the same page', (tester) async {
+      // ACT
+      await FakeAuthServer().pumpApp(tester);
+
+      // ASSERT
+      final qr = tester.getRect(find.byType(QrCodeImage));
+      final field = tester.getRect(find.byType(TextField));
+      expect(find.text('VAGY JELSZÓVAL'), findsOneWidget);
+      expect(field.top, greaterThan(qr.bottom));
+      expect(field.center.dx, closeTo(qr.center.dx, 1));
+    });
+
+    testWidgets('names the shared account in the corner', (tester) async {
+      // ARRANGE
+      final server = FakeAuthServer()
+        ..fallback = () => jsonResponse(
+          encodeAccountInfo(
+            const AccountInfo(
+              userId: 'user-2',
+              name: 'Fiók',
+              role: UserRole.crew,
+            ),
+          ),
+        );
       await server.pumpApp(tester);
-      await tester.tap(find.text('Belépés jelszóval vagy helyreállító kóddal'));
+
+      // ACT
+      await tester.enterText(find.byType(TextField), 'proba-kozos-jelszo');
+      await tester.tap(find.text('Belépés'));
       await flush(tester);
-    }
+
+      // ASSERT: csak olvas, a feltoltes gombja nincs ott
+      expect(find.text('Versenynapló'), findsOneWidget);
+      expect(find.text('Fiók'), findsOneWidget);
+      expect(find.text('Feltöltés'), findsNothing);
+    });
 
     String fieldText(WidgetTester tester) =>
         tester.widget<TextField>(find.byType(TextField)).controller?.text ?? '';
@@ -206,7 +236,7 @@ void main() {
             ),
           ),
         );
-      await openFallback(tester, server);
+      await server.pumpApp(tester);
 
       // ACT
       await tester.enterText(find.byType(TextField), 'K7Q2M-AXWPD');
@@ -223,7 +253,7 @@ void main() {
     ) async {
       // ARRANGE
       final server = FakeAuthServer();
-      await openFallback(tester, server);
+      await server.pumpApp(tester);
 
       // ACT
       await tester.enterText(find.byType(TextField), 'rossz-jelszo-123');
@@ -246,7 +276,7 @@ void main() {
       // ARRANGE: 200 mp varakozas -> 4 perc felfele kerekitve
       final server = FakeAuthServer()
         ..fallback = () => errorResponse(const TooManyAttempts(200));
-      await openFallback(tester, server);
+      await server.pumpApp(tester);
 
       // ACT
       await tester.enterText(find.byType(TextField), 'rossz-jelszo-123');
@@ -277,7 +307,7 @@ void main() {
       // ARRANGE
       final server = FakeAuthServer()
         ..fallback = () => throw http.ClientException('offline');
-      await openFallback(tester, server);
+      await server.pumpApp(tester);
 
       // ACT
       await tester.enterText(find.byType(TextField), 'nagyon-titkos-jelszo');
@@ -287,22 +317,6 @@ void main() {
       // ASSERT
       expect(find.text('Nincs kapcsolat a szerverrel'), findsOneWidget);
       expect(fieldText(tester), 'nagyon-titkos-jelszo');
-    });
-
-    testWidgets('goes back to the QR and forgets the text', (tester) async {
-      // ARRANGE
-      final server = FakeAuthServer();
-      await openFallback(tester, server);
-      await tester.enterText(find.byType(TextField), 'felig-beirt');
-
-      // ACT
-      await tester.tap(find.text('Vissza a QR-kódhoz'));
-      await flush(tester);
-
-      // ASSERT: uj keres, a mezo eltunt
-      expect(find.byType(TextField), findsNothing);
-      expect(find.byType(QrCodeImage), findsOneWidget);
-      expect(server.openedRequests, 2);
     });
   });
 }
