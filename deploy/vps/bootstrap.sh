@@ -18,7 +18,8 @@
 #      (a szerver) és a foretack-pull (csak a mentések olvasása);
 #   4. könyvtárak, a szerveroldali titok, az alap STW-korrekció;
 #   5. a foretack-activate, -backup, -geoip szkriptek és a sudoers-szabály;
-#   6. systemd unitok és timerek, a Caddyfile, a telefonos app könyvtára;
+#   6. systemd unitok és timerek, a Caddyfile, a telefonos app és az
+#      évkönyv könyvtára, az évkönyv zárolt jelszófájlja;
 #   7. tűzfal; végül az SSH szigorítása (csak kulcs, root nem léphet be).
 #
 # Az utolsó lépés után root-ként nem lehet SSH-n belépni: előtte egy
@@ -126,6 +127,22 @@ install_config() {
   # A telefonos app könyvtára (ADR 0053 D4): az admin tölti fel, a Caddy
   # olvassa. Itt jön létre, hogy egy --config-only futás is pótolja.
   install -d -m 0755 -o "$admin" -g "$admin" /srv/foretack-app
+
+  # Az évkönyv (ADR 0059 D3): a lapokat az admin tölti fel, a közös jelszó
+  # lenyomata csak itt van. Amíg nincs beállítva (README 16.2), egy
+  # véletlen, sehol ki nem írt jelszó zárja, így a Caddyfile importja a
+  # legelső telepítéskor sem hiányzik.
+  install -d -m 0755 -o "$admin" -g "$admin" /srv/evkonyv
+  local yearbook_users=/etc/caddy/evkonyv.users
+  if [[ ! -s "$yearbook_users" ]]; then
+    local random_hash
+    random_hash="$({ head -c 48 /dev/urandom | base64 -w 0; echo; } |
+      caddy hash-password)"
+    (umask 077; printf 'lola %s\n' "$random_hash" >"$yearbook_users")
+  fi
+  chown root:caddy "$yearbook_users"
+  chmod 0640 "$yearbook_users"
+
   sed "s/@FORETACK_DOMAIN@/$domain/g" "$script_dir/Caddyfile" \
     >/etc/caddy/Caddyfile.new
   caddy validate --adapter caddyfile --config /etc/caddy/Caddyfile.new

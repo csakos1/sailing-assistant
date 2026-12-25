@@ -2,6 +2,14 @@
 # /etc/caddy/Caddyfile helyére telepíti, és a @FORETACK_DOMAIN@ helyére a
 # domaint írja. A HTTPS-tanúsítványt a Caddy magától kéri és újítja.
 
+# Az évkönyv közös jelszava (ADR 0059 D3). A lenyomat csak a VPS-en, az
+# importált fájlban van; a bootstrap.sh hozza létre, hogy sose hiányozzon.
+(yearbook_password) {
+	basic_auth {
+		import /etc/caddy/evkonyv.users
+	}
+}
+
 @FORETACK_DOMAIN@ {
 	encode zstd gzip
 
@@ -14,9 +22,13 @@
 		Referrer-Policy "strict-origin"
 		Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
 		Cross-Origin-Opener-Policy "same-origin"
-		Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://tile.openstreetmap.org https://fonts.gstatic.com; font-src 'self' https://fonts.gstatic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 		-Server
 	}
+
+	# A CSP az évkönyvre nem vonatkozik: annak sajátja van (ADR 0059 D4).
+	# A `>` a válasz írásakor állítja be, ahogy a fenti fejléceket is.
+	@archive not path /evkonyv /evkonyv/*
+	header @archive >Content-Security-Policy "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://tile.openstreetmap.org; connect-src 'self' https://tile.openstreetmap.org https://fonts.gstatic.com; font-src 'self' https://fonts.gstatic.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'"
 
 	# A REST szerver csak a loopbacken figyel (ADR 0047 D9). A Caddy a
 	# bejövő X-Forwarded-For-t eldobja és a kliens IP-jét írja be; a szerver
@@ -48,6 +60,45 @@
 	}
 	handle /app/* {
 		respond 404
+	}
+
+	# A Lola évkönyve (ADR 0059): statikus lapok, a szerver-kiadástól
+	# független könyvtárból. Az archívum munkamenetével azonnal megnyílik;
+	# e nélkül (app nélküli csapattag) a közös jelszót kéri.
+	redir /evkonyv /evkonyv/
+	handle_path /evkonyv/* {
+		root * /srv/evkonyv/oldal
+
+		# A lapokban beágyazott script és stílus van; külső forrás nincs.
+		header Content-Security-Policy "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; form-action 'none'; frame-ancestors 'none'"
+		@image path *.webp
+		header @image Cache-Control "private, max-age=604800"
+		@page not path *.webp
+		header @page Cache-Control "private, no-cache"
+
+		# A szervert csak munkamenet-cookie-val kérdezi, így a jelszavas
+		# belépés egy leállt szervernél is megy. Az Authorization nem jut
+		# el a szerverhez: a /api/auth/me azt eszköz-tokennek venné.
+		@session header Cookie *__Host-ft_session=*
+		handle @session {
+			reverse_proxy 127.0.0.1:8087 {
+				method GET
+				rewrite /api/auth/me
+				header_up -Authorization
+				@signedIn status 200
+				handle_response @signedIn {
+					file_server
+				}
+				handle_response {
+					import yearbook_password
+					file_server
+				}
+			}
+		}
+		handle {
+			import yearbook_password
+			file_server
+		}
 	}
 
 	handle /robots.txt {

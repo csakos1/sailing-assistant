@@ -27,6 +27,7 @@ kerülhet titok, kulcs, adatbázis, mentés, a VPS címe vagy egy kitöltött
 13. [Vészhelyzetek](#13-vészhelyzetek)
 14. [Lokális fejlesztés az élesítés után](#14-lokális-fejlesztés-az-élesítés-után)
 15. [A telefonos app kiadása a legénységnek](#15-a-telefonos-app-kiadása-a-legénységnek)
+16. [Az évkönyv](#16-az-évkönyv)
 
 Jelölések: **[gép]** a fejlesztői gépeden (Arch, zsh, a repó gyökeréből),
 **[VPS]** SSH-n a VPS-en, **[telefon]** a Pixelen, **[böngésző]** a
@@ -45,6 +46,8 @@ gépeden.
 | `archive.sqlite`, `web.sqlite`, `auth.sqlite`, `geoip.sqlite` | VPS `/var/lib/foretack/` | **nem** |
 | `auth-secret` (HMAC-titok) | VPS `/var/lib/foretack/`, a mentésben a gépeden | **nem** |
 | `stw-corrections.json` | VPS `/etc/foretack/` | nem |
+| Az évkönyv lapjai | VPS `/srv/evkonyv/oldal/`, a csomagja a gépeden | **nem** |
+| Az évkönyv jelszavának lenyomata | VPS `/etc/caddy/evkonyv.users` | **nem** |
 | Éjszakai mentés, 3 nap | VPS `/var/backups/foretack/` | nem |
 | Lehúzott mentés, 7 nap | gépen `~/Documents/develop/hajo/backup/vps/` | nem |
 | Helyreállító kódok, admin sudo-jelszó | jelszókezelő | **nem** |
@@ -899,6 +902,7 @@ sudo systemctl enable --now foretack-archive
 
 6. A 9. pont ellenőrzései, majd a 11.1 (egy mentés kézzel) és a 11.3 (a
    lehúzás) próbája.
+7. Az évkönyv a 16.1 és a 16.2 szerint: a mentésben nincs benne.
 
 A fiókok, a telefonok és a kódok így megmaradnak; a böngészőkben újra be
 kell lépni, ha a munkamenetük a mentés után jött létre.
@@ -1028,3 +1032,65 @@ Ezt küldd el a tagnak a linkkel együtt:
 Ha a telepítő azt írja, hogy az app „ütközik egy meglévő csomaggal" vagy
 „nincs telepítve": a kulcs eltér. **Ilyenkor ne távolítsa el a régit**;
 szólj, és nézzük meg a 15.1-et.
+
+## 16. Az évkönyv
+
+A Lola évkönyve statikus lapok gyűjteménye a
+`https://lola.foretack.hu/evkonyv/` címen (ADR 0059). Az archívumba
+belépve azonnal megnyílik, anélkül közös jelszót kér; a felhasználónév
+`lola`. Külön projektben készül, onnan a `lola_evkonyv_szerver.zip` jön.
+
+**A csomagot a repón kívül bontsd ki.** A teljes forráscsomag
+(`lola_evkonyv_web.zip`) a VPS-re se kerüljön: benne van az archívum
+exportja.
+
+### 16.1 Feltöltés és frissítés [gép]
+
+A `/srv/evkonyv` könyvtárat a `bootstrap.sh` hozza létre (12. pont, „A
+szerver-oldali konfiguráció frissítése"). Csak az `oldal/` tartalma megy
+fel; a `beallitas/` nem kell, a beállítás ebből a repóból jön.
+
+```zsh
+cd ~/Documents/develop/hajo/sailing-assistant && source deploy/deploy.env
+Y=~/Documents/develop/hajo/evkonyv/lola_evkonyv_szerver
+(cd $Y/oldal && sha256sum --quiet -c ../SHA256SUMS) && echo "A csomag ép."
+rsync -rtv --delete --chmod=D755,F644 -e "ssh -i $VPS_SSH_KEY" \
+  $Y/oldal/ "$VPS_USER@$VPS_HOST:/srv/evkonyv/oldal/"
+```
+
+Újraindítás nem kell. A lapok azonnal frissülnek; a képek egy hétig a
+böngésző gyorsítótárában maradhatnak, ezért egy megváltozott kép új nevet
+kapjon.
+
+### 16.2 A közös jelszó [VPS]
+
+Beállítás előtt egy véletlen jelszó zárja. Legyen hosszú és ékezet
+nélküli (az ékezetet a böngészők eltérően küldhetik). A parancs kétszer
+kéri, a képernyőn nem látszik, és a parancstörténetbe sem kerül.
+
+```bash
+sudo -v
+H=$(caddy hash-password) && printf 'lola %s\n' "$H" |
+  sudo tee /etc/caddy/evkonyv.users >/dev/null; unset H
+sudo systemctl reload caddy && systemctl is-active caddy
+```
+
+A jelszócsere ugyanez. Hibás fájlnál a `reload` elbukik, és a régi
+beállítás marad érvényben. Az archívumon át belépőket a csere nem érinti.
+
+### 16.3 Ellenőrzés [gép]
+
+```zsh
+cd ~/Documents/develop/hajo/evkonyv/lola_evkonyv_szerver
+bash ellenoriz.sh https://lola.foretack.hu/evkonyv/ --mind
+```
+
+Várt vége: `MINDEN JÓ`. A jelszót megkérdezi, nem tárolja. **[böngésző]**
+Az archívumba belépve a „LOLA ÉVKÖNYV 2026" gomb jelszó nélkül nyissa
+meg; privát ablakban a cím jelszót kérjen.
+
+### 16.4 Visszaállás egy előző változatra
+
+Frissítés előtt **[VPS]**
+`rm -rf /srv/evkonyv/elozo && cp -a /srv/evkonyv/oldal /srv/evkonyv/elozo`,
+visszaálláskor `rsync -a --delete /srv/evkonyv/elozo/ /srv/evkonyv/oldal/`.
