@@ -5840,6 +5840,13 @@ színeivel és betűjével (`YearbookStyle`, Saira), nem a design-rendszeréből
     akció-kihíváson mennek; a szalag induláskor, előtérben és a
     kezelőképernyőkről visszatérve frissül; a szerver a helyreállító
     kódok generálási idejét is kiadja (Addendum 10).
+  - **a csapat közös jelszava (ADR 0060):** egyetlen, „Fiók" nevű `crew`
+    fiók, csak olvas; a VPS-en a `set_shared_password` CLI állítja be, a
+    csere a munkameneteit lezárja. A belépései IP-vel, hellyel és
+    böngészővel a telefon „Webes belépések" listájába kerülnek, gyanús
+    jelzés nélkül. A hibás próbák várakozása hálózatonként számít, minden
+    hálózatról együtt óránként 100 próba fér bele. A belépő oldalon a QR
+    alatt a jelszómező is látszik.
 - **Üzemeltetés (ADR 0047 D10, ADR 0052):**
   - a `https://lola.foretack.hu` egy Linode 2 GB-os VPS-en (Ubuntu 24.04
     LTS, Frankfurt); natív Caddy automatikus HTTPS-sel,
@@ -5871,9 +5878,9 @@ színeivel és betűjével (`YearbookStyle`, Saira), nem a design-rendszeréből
     `0.2.0+2`; a telefonos UI-frissítés `0.3.0+3`-ként 2026-10-12);
   - a Lola évkönyve (ADR 0059) statikus lapokként az `/evkonyv/` alatt, a
     `/srv/evkonyv/oldal`-ból, a szerver-kiadástól függetlenül; a tartalma
-    nincs a repóban. Az archívum munkamenetével azonnal megnyílik (a
-    Caddy a `GET /api/auth/me`-t kérdezi), anélkül közös jelszót kér;
-    saját CSP-je van, az archívumé nem változik;
+    nincs a repóban. Csak az archívum munkamenetével nyílik meg (a Caddy
+    a `GET /api/auth/me`-t kérdezi), anélkül a belépő oldalra visz; saját
+    CSP-je van, az archívumé nem változik;
   - nincs Docker.
 
 ### 20.6 Nem része v1-nek

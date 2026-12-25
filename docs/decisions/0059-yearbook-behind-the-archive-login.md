@@ -55,6 +55,9 @@ ez elfogadott. Idegen eredetű lap ide nem kerülhet.
 
 ### D3 — Két belépés (felhasználói döntés; a részletek javaslat)
 
+> **Felülírta az ADR 0060 D7** (2026-12-25): külön jelszó nincs, belépés
+> nélkül a lap a belépő oldalra visz. Az alábbi a kiváltott megoldás.
+
 - **Munkamenettel** (tulajdonos és legénység) azonnal megnyílik. A Caddy
   minden kérésnél, a képeknél is, a `GET /api/auth/me`-t kérdezi.
 - **Munkamenet nélkül** vagy lejárt munkamenettel a közös jelszót kéri
