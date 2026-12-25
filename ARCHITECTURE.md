@@ -5679,6 +5679,11 @@ A 14. kör hexáinak token-leképezése az ADR 0048 Addendum 1 G7-ben van.
 - Szeletek: S7a napló, S7b részletező, S7c szerkesztők, S7d feltöltés,
   S7e táblázat.
 
+**Az évkönyv gombja (ADR 0059 D5):** a napló AppBarja és évsávja között,
+a tartalom teljes szélességében (`YearbookButton`). Szándékosan az évkönyv
+színeivel és betűjével (`YearbookStyle`, Saira), nem a design-rendszeréből.
+Új böngészőlapon nyit.
+
 **Közös widgetek (Addendum 5):**
 - A `foretack_ui` adja a napló sorát, hónap-fejlécét és stat-csíkját, a
   státusz-csíkot, a bója-sort, a `TrackStatsRow`-t, a `TrackMap`-et és
@@ -5864,6 +5869,11 @@ A 14. kör hexáinak token-leképezése az ADR 0048 Addendum 1 G7-ben van.
     `https://lola.foretack.hu/app/foretack.apk` linkről tölthető le, a
     szerver-kiadástól független könyvtárból (élesítve 2026-10-09,
     `0.2.0+2`; a telefonos UI-frissítés `0.3.0+3`-ként 2026-10-12);
+  - a Lola évkönyve (ADR 0059) statikus lapokként az `/evkonyv/` alatt, a
+    `/srv/evkonyv/oldal`-ból, a szerver-kiadástól függetlenül; a tartalma
+    nincs a repóban. Az archívum munkamenetével azonnal megnyílik (a
+    Caddy a `GET /api/auth/me`-t kérdezi), anélkül közös jelszót kér;
+    saját CSP-je van, az archívumé nem változik;
   - nincs Docker.
 
 ### 20.6 Nem része v1-nek
