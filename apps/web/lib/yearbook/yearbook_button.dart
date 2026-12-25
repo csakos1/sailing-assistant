@@ -9,11 +9,16 @@ import 'package:foretack_web/yearbook/yearbook_style.dart';
 /// Az évkönyv címe ugyanazon az origón; a Caddy szolgálja ki (ADR 0059 D2).
 const String yearbookPath = '/evkonyv/';
 
+/// A hajó neve. Tulajdonnév, és a betűjében csak ez a három betű van
+/// meg, ezért nem az ARB-ben áll.
+const String _boatName = 'LOLA';
+
 /// Az évkönyv gombja a napló AppBarja és évsávja között (ADR 0059 D5).
 ///
 /// A tartalom teljes szélességében áll, az évkönyv színeivel és betűjével,
-/// hogy kitűnjön az archívumból. Új lapon nyit: az évkönyv lapozása után
-/// az archívum a helyén marad, és nem kell újratölteni.
+/// hogy kitűnjön az archívumból. A hajó neve a hajótest betűivel áll,
+/// mint az évkönyv borítóján (Addendum 1). Új lapon nyit: az évkönyv
+/// lapozása után az archívum a helyén marad, és nem kell újratölteni.
 ///
 /// A sáv háttere az AppBaré és az évsávé, így a fejléc egybefüggő marad.
 /// A `WebLocalizations.of(context)!` biztonságos: a `MaterialApp`
@@ -52,9 +57,17 @@ class YearbookButton extends ConsumerWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text(
-                      l10n.yearbookTitleCaps,
-                      style: YearbookStyle.title,
+                    child: Text.rich(
+                      TextSpan(
+                        style: YearbookStyle.title,
+                        children: [
+                          const TextSpan(
+                            text: _boatName,
+                            style: YearbookStyle.boatName,
+                          ),
+                          TextSpan(text: ' ${l10n.yearbookTitleCaps}'),
+                        ],
+                      ),
                     ),
                   ),
                 ),

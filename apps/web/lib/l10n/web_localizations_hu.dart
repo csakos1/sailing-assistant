@@ -950,7 +950,7 @@ class WebLocalizationsHu extends WebLocalizations {
   String get logEmptyCrew => 'Még nincs verseny az archívumban.';
 
   @override
-  String get yearbookTitleCaps => 'LOLA ÉVKÖNYV 2026';
+  String get yearbookTitleCaps => 'ÉVKÖNYV 2026';
 
   @override
   String get yearbookOpen => 'Lapozz bele';

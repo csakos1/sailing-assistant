@@ -5,11 +5,16 @@ import 'package:flutter/painting.dart';
 /// Szándékosan nem a Foretack tokenjei: a gomb az évkönyvet idézi, hogy
 /// kitűnjön az archívum felületéből. Az értékek az évkönyv
 /// `kozos/kozos.css`-éből jönnek (`--hot`, `--night`, `--navy`), a betű az
-/// ottani Saira. Egyetlen fogyasztójuk az évkönyv gombja, ezért itt
-/// élnek, nem a `foretack_ui`-ban.
+/// ottani Saira, a hajó neve pedig a hajótest betűivel áll, mint a
+/// borítón. Egyetlen fogyasztójuk az évkönyv gombja, ezért itt élnek,
+/// nem a `foretack_ui`-ban.
 abstract final class YearbookStyle {
   /// A Saira családneve; a `pubspec.yaml` ezen a néven deklarálja.
   static const String fontFamily = 'Saira';
+
+  /// A hajótest feliratának betűje; csak L, O és A van benne (ADR 0059
+  /// Addendum 1).
+  static const String hullFontFamily = 'LolaHull';
 
   /// A gomb háttere: az évkönyv narancsa (`--hot`).
   static const Color accent = Color(0xFFFFB36B);
@@ -22,6 +27,16 @@ abstract final class YearbookStyle {
 
   /// A felirat a sötétkék dobozon.
   static const Color onNavy = Color(0xFFFFFFFF);
+
+  /// A hajó neve a cím elején; csak az eltérés a [title]-höz képest.
+  ///
+  /// A betű nagybetű-magassága és metrikái a Sairáéi, ezért a [title]
+  /// méretében a név ugyanolyan magas, mint a cím többi része. A
+  /// betűközök a hajón mértek, és a betűben vannak: ritkítás nem kell.
+  static const TextStyle boatName = TextStyle(
+    fontFamily: hullFontFamily,
+    letterSpacing: 0,
+  );
 
   /// A cím: a borító verzál, ritkított felirata.
   ///

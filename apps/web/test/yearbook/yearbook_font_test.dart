@@ -15,7 +15,7 @@ void main() {
   // A registry globalis, ezert minden eset tiszta lappal indul.
   setUp(LicenseRegistry.reset);
 
-  test('the yearbook font is bundled into the app', () async {
+  test('the yearbook fonts are bundled into the app', () async {
     final manifest = await rootBundle.loadString('FontManifest.json');
     final entries = jsonDecode(manifest) as List<dynamic>;
     final families = {
@@ -23,7 +23,10 @@ void main() {
         (entry as Map<String, dynamic>)['family'] as String,
     };
 
-    expect(families, contains(YearbookStyle.fontFamily));
+    expect(
+      families,
+      containsAll([YearbookStyle.fontFamily, YearbookStyle.hullFontFamily]),
+    );
   });
 
   test('the yearbook font brings its licence text', () async {

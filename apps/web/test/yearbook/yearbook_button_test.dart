@@ -6,6 +6,7 @@ import 'package:foretack_web/app/localization_delegates.dart';
 import 'package:foretack_web/app/new_tab_provider.dart';
 import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:foretack_web/yearbook/yearbook_button.dart';
+import 'package:foretack_web/yearbook/yearbook_style.dart';
 
 // Az evkonyv gombja onmagaban (ADR 0059 D5); a helyet a naplon a
 // race_log_screen_test nezi.
@@ -52,6 +53,23 @@ void main() {
 
     // ASSERT: az archivum cookie-ja csak ugyanazon az origon megy at
     expect(opened, ['/evkonyv/']);
+  });
+
+  testWidgets('sets only the boat name in the hull lettering', (tester) async {
+    // ACT
+    await pumpButton(tester);
+
+    // ASSERT: a hajo betujeben csak L, O es A van (ADR 0059 Addendum 1)
+    final title = tester.widget<Text>(find.text('LOLA ÉVKÖNYV 2026'));
+    final hullTexts = <String>[];
+    title.textSpan!.visitChildren((span) {
+      if (span is TextSpan &&
+          span.style?.fontFamily == YearbookStyle.hullFontFamily) {
+        hullTexts.add(span.text!);
+      }
+      return true;
+    });
+    expect(hullTexts, ['LOLA']);
   });
 
   testWidgets('spans the content of the column', (tester) async {
