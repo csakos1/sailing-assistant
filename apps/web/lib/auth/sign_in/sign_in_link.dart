@@ -1,8 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:foretack_ui/foretack_ui.dart';
 
-/// A belépő képernyő halk, aláhúzott linkje (17a, 17c, 17e): „Belépés
-/// jelszóval vagy helyreállító kóddal", „Vissza a QR-kódhoz".
+/// A belépő képernyő halk, aláhúzott linkje (17c): „Vissza a QR-kódhoz".
 ///
 /// `TextButton`, hogy billentyűzettel is elérhető legyen; hoverre és
 /// fókuszra világosabb, háttér-kiemelés nélkül.

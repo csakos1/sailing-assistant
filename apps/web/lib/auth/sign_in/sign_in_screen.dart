@@ -8,37 +8,29 @@ import 'package:foretack_web/auth/sign_in/qr_sign_in_panel.dart';
 import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:race_archive_api/race_archive_api.dart';
 
-/// A belépő képernyő (17a–17e, ADR 0051 Addendum 7 P4, P5): a web
-/// egyetlen nyilvános oldala.
+/// A belépő képernyő (17a–17e, ADR 0051 Addendum 7 P4, P5, ADR 0060 D6): a
+/// web egyetlen nyilvános oldala.
 ///
-/// Fent a felirat és a cím, alattuk a QR-belépés vagy a tartalék űrlap.
-/// Egy munka közben lejárt belépés után egy halk sor is áll a cím alatt
-/// (P1).
+/// Fent a felirat és a cím, alattuk a QR-belépés, az alatt a jelszavas
+/// űrlap; a kettő egyszerre látszik. Egy munka közben lejárt belépés után
+/// egy halk sor is áll a cím alatt (P1).
 ///
 /// A `WebLocalizations.of(context)!` és a `TextTones` biztonságos: a
 /// `MaterialApp` és a `foretackTheme` regisztrálja őket.
-class SignInScreen extends ConsumerStatefulWidget {
+class SignInScreen extends ConsumerWidget {
   /// A belépő képernyő; az állapotát a `sessionProvider`-ből olvassa.
   const SignInScreen({super.key});
 
   @override
-  ConsumerState<SignInScreen> createState() => _SignInScreenState();
-}
-
-class _SignInScreenState extends ConsumerState<SignInScreen> {
-  bool _showsFallback = false;
-
-  void _completeSignIn(AccountInfo account) =>
-      ref.read(sessionProvider.notifier).completeSignIn(account);
-
-  @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     final l10n = WebLocalizations.of(context)!;
     final low = Theme.of(context).extension<TextTones>()!.low;
     final isExpired = switch (ref.watch(sessionProvider).valueOrNull) {
       SignedOut(:final isExpired) => isExpired,
       _ => false,
     };
+    void completeSignIn(AccountInfo account) =>
+        ref.read(sessionProvider.notifier).completeSignIn(account);
 
     return Material(
       color: Theme.of(context).colorScheme.surface,
@@ -66,16 +58,9 @@ class _SignInScreenState extends ConsumerState<SignInScreen> {
                 ),
               ],
               const SizedBox(height: 36),
-              if (_showsFallback)
-                FallbackSignInForm(
-                  onSignedIn: _completeSignIn,
-                  onBack: () => setState(() => _showsFallback = false),
-                )
-              else
-                QrSignInPanel(
-                  onSignedIn: _completeSignIn,
-                  onUseFallback: () => setState(() => _showsFallback = true),
-                ),
+              QrSignInPanel(onSignedIn: completeSignIn),
+              const SizedBox(height: 40),
+              FallbackSignInForm(onSignedIn: completeSignIn),
             ],
           ),
         ),

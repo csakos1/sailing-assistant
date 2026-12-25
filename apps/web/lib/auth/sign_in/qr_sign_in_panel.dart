@@ -14,26 +14,17 @@ import 'package:race_archive_api/race_archive_api.dart';
 /// A QR-belépés (17a–17d, ADR 0051 Addendum 7 P4).
 ///
 /// A kérést és a lekérdezést a [QrSignInController] vezeti; a panel csak
-/// a szakaszát rajzolja. A panel élete a lekérdezés élete: a tartalék
-/// űrlapra váltva vagy belépés után leszerelődik, és minden időzítője
-/// leáll.
+/// a szakaszát rajzolja. A panel élete a lekérdezés élete: belépés után
+/// (a jelszavas után is) leszerelődik, és minden időzítője leáll.
 ///
 /// A `WebLocalizations.of(context)!` és a `TextTones` biztonságos: a
 /// `MaterialApp` és a `foretackTheme` regisztrálja őket.
 class QrSignInPanel extends ConsumerStatefulWidget {
-  /// Panel; a sikeres belépést az [onSignedIn], a tartalék linket az
-  /// [onUseFallback] kapja.
-  const QrSignInPanel({
-    required this.onSignedIn,
-    required this.onUseFallback,
-    super.key,
-  });
+  /// Panel; a sikeres belépést az [onSignedIn] kapja.
+  const QrSignInPanel({required this.onSignedIn, super.key});
 
   /// A sikeres belépés a fiókkal.
   final void Function(AccountInfo account) onSignedIn;
-
-  /// „Belépés jelszóval vagy helyreállító kóddal".
-  final VoidCallback onUseFallback;
 
   @override
   ConsumerState<QrSignInPanel> createState() => _QrSignInPanelState();
@@ -69,17 +60,13 @@ class _QrSignInPanelState extends ConsumerState<QrSignInPanel> {
         mainAxisSize: MainAxisSize.min,
         children: [
           _phaseView(context, l10n),
-          const SizedBox(height: 44),
-          if (isAwaiting)
+          if (isAwaiting) ...[
+            const SizedBox(height: 24),
             SignInLink(
               label: l10n.signInBackToQr,
               onPressed: _controller.restart,
-            )
-          else
-            SignInLink(
-              label: l10n.signInUseFallback,
-              onPressed: widget.onUseFallback,
             ),
+          ],
         ],
       );
     },

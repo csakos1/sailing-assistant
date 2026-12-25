@@ -6,27 +6,25 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foretack_ui/foretack_ui.dart';
 import 'package:foretack_web/api/api_failure.dart';
 import 'package:foretack_web/auth/auth_api_client_provider.dart';
-import 'package:foretack_web/auth/sign_in/sign_in_link.dart';
 import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:race_archive_api/race_archive_api.dart';
 import 'package:shared/shared.dart';
 
-/// A tartalék belépés űrlapja (17e, ADR 0051 Addendum 7 P5).
+/// A jelszavas belépés űrlapja a QR alatt (17e, ADR 0051 Addendum 7 P5,
+/// ADR 0060 D6).
 ///
-/// Egyetlen rejtett mező: jelszó vagy helyreállító kód, név nélkül. A
-/// beírt szöveg csak az űrlap állapotában él; a visszalépéssel a widget
-/// leszerelődik, és a szöveg vele vész.
+/// Egyetlen rejtett mező, név nélkül: a csapat közös jelszava, vagy az
+/// `owner` jelszava, illetve helyreállító kódja. A beírt szöveg csak az
+/// űrlap állapotában él, a belépéssel vele vész.
+///
+/// A mező nem kér magától fókuszt: alacsony ablakban a lap a mezőhöz
+/// görgetne, és a QR kicsúszna a képből.
 ///
 /// A `WebLocalizations.of(context)!` és a `TextTones` biztonságos: a
 /// `MaterialApp` és a `foretackTheme` regisztrálja őket.
 class FallbackSignInForm extends ConsumerStatefulWidget {
-  /// Űrlap; a sikeres belépést az [onSignedIn], a visszalépést az
-  /// [onBack] kapja.
-  const FallbackSignInForm({
-    required this.onSignedIn,
-    required this.onBack,
-    super.key,
-  });
+  /// Űrlap; a sikeres belépést az [onSignedIn] kapja.
+  const FallbackSignInForm({required this.onSignedIn, super.key});
 
   /// Az űrlap szélessége (17e).
   static const double width = 320;
@@ -36,9 +34,6 @@ class FallbackSignInForm extends ConsumerStatefulWidget {
 
   /// A sikeres belépés a fiókkal.
   final void Function(AccountInfo account) onSignedIn;
-
-  /// „Vissza a QR-kódhoz".
-  final VoidCallback onBack;
 
   @override
   ConsumerState<FallbackSignInForm> createState() => _FallbackSignInFormState();
@@ -129,34 +124,27 @@ class _FallbackSignInFormState extends ConsumerState<FallbackSignInForm> {
     final l10n = WebLocalizations.of(context)!;
     final low = Theme.of(context).extension<TextTones>()!.low;
     final message = _messageLine(l10n);
-    return Column(
-      mainAxisSize: MainAxisSize.min,
-      children: [
-        SizedBox(
-          width: FallbackSignInForm.width,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            spacing: 10,
-            children: [
-              Text(
-                l10n.signInFallbackLabelCaps,
-                style: sectionLabelStyle.copyWith(color: low),
-              ),
-              Opacity(opacity: _isLocked ? 0.35 : 1, child: _field(context)),
-              ?message,
-              Padding(
-                padding: const EdgeInsets.only(top: 6),
-                child: Opacity(
-                  opacity: _isLocked ? 0.35 : 1,
-                  child: _submitButton(context, l10n),
-                ),
-              ),
-            ],
+    return SizedBox(
+      width: FallbackSignInForm.width,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: 10,
+        children: [
+          Text(
+            l10n.signInFallbackLabelCaps,
+            style: sectionLabelStyle.copyWith(color: low),
           ),
-        ),
-        const SizedBox(height: 44),
-        SignInLink(label: l10n.signInBackToQr, onPressed: widget.onBack),
-      ],
+          Opacity(opacity: _isLocked ? 0.35 : 1, child: _field(context)),
+          ?message,
+          Padding(
+            padding: const EdgeInsets.only(top: 6),
+            child: Opacity(
+              opacity: _isLocked ? 0.35 : 1,
+              child: _submitButton(context, l10n),
+            ),
+          ),
+        ],
+      ),
     );
   }
 
@@ -170,7 +158,6 @@ class _FallbackSignInFormState extends ConsumerState<FallbackSignInForm> {
     return TextField(
       controller: _secret,
       focusNode: _focus,
-      autofocus: true,
       enabled: !_isLocked,
       obscureText: true,
       autocorrect: false,

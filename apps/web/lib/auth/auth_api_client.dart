@@ -61,7 +61,7 @@ class AuthApiClient {
     Err(:final error) => Err(error),
   };
 
-  /// Tartalék belépés jelszóval vagy helyreállító kóddal: `POST
+  /// Belépés a közös vagy a saját jelszóval, vagy helyreállító kóddal: `POST
   /// /api/auth/fallback-login` (ADR 0051 Addendum 6 N2).
   Future<Result<AccountInfo, ApiFailure>> signInWithSecret(
     String secret,

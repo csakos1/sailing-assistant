@@ -917,10 +917,7 @@ class WebLocalizationsHu extends WebLocalizations {
   String get signInBackToQr => 'Vissza a QR-kódhoz';
 
   @override
-  String get signInUseFallback => 'Belépés jelszóval vagy helyreállító kóddal';
-
-  @override
-  String get signInFallbackLabelCaps => 'JELSZÓ VAGY HELYREÁLLÍTÓ KÓD';
+  String get signInFallbackLabelCaps => 'VAGY JELSZÓVAL';
 
   @override
   String get signInSubmit => 'Belépés';
