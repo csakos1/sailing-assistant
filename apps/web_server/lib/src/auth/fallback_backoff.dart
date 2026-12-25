@@ -13,12 +13,13 @@ const Duration maximumFallbackBackoff = Duration(hours: 1);
 // múlva érdemes újra próbálni.
 const Duration _busyWait = Duration(seconds: 1);
 
-/// A tartalék belépés fiók-szintű várakozása (ADR 0051 D8, Addendum 6 N3).
+/// Egy hálózat várakozása a jelszavas belépésnél (ADR 0051 D8, Addendum 6
+/// N3, ADR 0060 D4).
 ///
-/// Egy `owner` van, ezért egyetlen számláló: az 5. egymást követő hiba
-/// után 1 perc, utána minden újabb hibánál kétszeres, legfeljebb 1 óra. Egy
-/// sikeres belépés nullázza. Memóriában él, a szerver újraindítása
-/// nullázza (D8).
+/// Az 5. egymást követő hiba után 1 perc, utána minden újabb hibánál
+/// kétszeres, legfeljebb 1 óra. Egy sikeres belépés nullázza. Memóriában
+/// él, a szerver újraindítása nullázza (D8). A hálózatokat a
+/// `FallbackBackoffs` tartja számon.
 ///
 /// A próbálkozást az ellenőrzés **előtt** le kell foglalni ([tryBegin]):
 /// így párhuzamos kérésekkel sem futhat több próbálkozás, mint amennyit a
@@ -31,6 +32,9 @@ final class FallbackBackoff {
   int _failures = 0;
   int _inFlight = 0;
   DateTime? _blockedUntil;
+
+  /// Nem fut próbálkozás, és várakozás sincs: a számláló eldobható.
+  bool get isIdle => _inFlight == 0 && remainingWait() == null;
 
   /// A hátralévő várakozás; `null`, ha a fiók most nincs letiltva.
   Duration? remainingWait() {

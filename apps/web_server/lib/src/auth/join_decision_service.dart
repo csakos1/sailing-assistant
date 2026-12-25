@@ -181,14 +181,21 @@ class JoinDecisionService {
       );
     }
     final member = await _users.get(memberId);
-    if (member == null || member.role != UserRole.crew) {
+    if (member == null || !_canGetDevice(member)) {
       throw const _DecisionRejected(NotAllowed());
     }
     return member;
   }
 
-  Future<bool> _isCrewMember(String userId) async =>
-      (await _users.get(userId))?.role == UserRole.crew;
+  Future<bool> _isCrewMember(String userId) async {
+    final member = await _users.get(userId);
+    return member != null && _canGetDevice(member);
+  }
+
+  // A közös fiókhoz (ADR 0060 D1) nem tartozhat telefon: több ember
+  // használja, és egy telefon a nevükben hagyna jóvá belépést.
+  static bool _canGetDevice(AuthUser member) =>
+      member.role == UserRole.crew && !member.isShared;
 
   static PendingJoinRequest _pendingOf(JoinRequestRecord record) =>
       PendingJoinRequest(

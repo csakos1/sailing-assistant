@@ -53,13 +53,16 @@ class SessionService {
   ///
   /// A QR-belépésnél a [phoneIp] a jóváhagyó telefon címe: ha a böngésző
   /// és a telefon országa ismert és eltér, az esemény gyanús. A tartalék
-  /// belépés mindig gyanús (K9).
+  /// belépés mindig gyanús (K9), a közös fiók ([isShared]) sosem: ott a
+  /// jelszó a szokásos út, és minden belépés a szalagra kerülne (ADR 0060
+  /// D5).
   Future<String> start({
     required String userId,
     required LoginMethod method,
     required SessionOrigin origin,
     String? deviceId,
     String? phoneIp,
+    bool isShared = false,
   }) async {
     final token = encodeBase64UrlUnpadded(_randomBytes(secretTokenLength));
     final location = _geoIp(origin.ip);
@@ -88,7 +91,8 @@ class SessionService {
         country: location.country,
         city: location.city,
         phoneCountry: phoneCountry,
-        isSuspicious: _isSuspicious(method, location.country, phoneCountry),
+        isSuspicious:
+            !isShared && _isSuspicious(method, location.country, phoneCountry),
       ), now: now);
     });
     return token;

@@ -10,6 +10,7 @@ import 'package:web_server/src/auth/owner_enrollment.dart';
 import 'package:web_server/src/auth/password_hasher.dart';
 import 'package:web_server/src/auth/random_bytes.dart';
 import 'package:web_server/src/auth/rate_limiter.dart';
+import 'package:web_server/src/auth/shared_account_service.dart';
 import 'package:web_server/src/auth_db/auth_database.dart';
 import 'package:web_server/src/auth_db/device_repository.dart';
 import 'package:web_server/src/auth_db/enrollment_repository.dart';
@@ -62,12 +63,14 @@ typedef BrowserSession = String;
 /// A hitelesítés tesztkörnyezete.
 final class AuthHarness {
   /// Új környezet; a [rateLimit] a végpontonkénti korlát (alapból laza),
-  /// a [joinRateLimit] a csatlakozási kérelemé (alapból a [rateLimit]). A
+  /// a [joinRateLimit] a csatlakozási kérelemé (alapból a [rateLimit]), a
+  /// [totalFallbackLimit] a jelszavas belépéseké minden címről együtt. A
   /// [locations] az IP-címek helye (a GeoIP helyett); ami nincs benne,
   /// ismeretlen.
   AuthHarness({
     int rateLimit = 1000,
     int? joinRateLimit,
+    int totalFallbackLimit = 1000,
     Map<String, GeoLocation> locations = const {},
   }) {
     database = AuthDatabase(NativeDatabase.memory());
@@ -89,6 +92,7 @@ final class AuthHarness {
         actionChallenges: limiter(),
         joinRequests: limiter(joinRateLimit),
         fallbackLogins: limiter(),
+        allFallbackLogins: limiter(totalFallbackLimit),
       ),
       geoIp: (ip) => locations[ip] ?? unknownLocation,
       passwordHasher: testPasswordHasher,
@@ -482,6 +486,16 @@ final class AuthHarness {
         ip: ip,
         headers: webClient,
       );
+
+  /// A csapat közös jelszava, ahogy a VPS-es CLI állítja be.
+  Future<void> setSharedPassword(String password) async {
+    final result = await SharedAccountService(
+      database,
+      hasher: testPasswordHasher,
+      now: () => now,
+    ).setPassword(password);
+    if (result case Err(:final error)) throw StateError('Ok-t vartunk: $error');
+  }
 
   /// Az `owner` új jelszava a [phone] aláírásával.
   Future<Response> setPassword(

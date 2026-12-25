@@ -188,6 +188,7 @@ final class AuthApi {
       digestRecoveryCode: digestRecoveryCode,
       hasher: passwordHasher ?? PasswordHasher(randomBytes: randomBytes),
       fallbackLimiter: rateLimits.fallbackLogins,
+      totalFallbackLimiter: rateLimits.allFallbackLogins,
       randomBytes: randomBytes,
       now: now,
     );

@@ -19,6 +19,20 @@ class UserRepository {
     return row == null ? null : authUserFromRow(row);
   }
 
+  /// A csapat közös fiókja, vagy `null`, ha nincs beállítva (ADR 0060 D1):
+  /// az egyetlen `crew` fiók, amelynek jelszava van.
+  Future<AuthUser?> sharedAccount() async {
+    final query = _database.select(_database.users)
+      ..where(
+        (row) =>
+            row.role.equals(UserRole.crew.name) & row.passwordHash.isNotNull(),
+      )
+      ..orderBy([(row) => OrderingTerm.asc(row.createdAtMs)])
+      ..limit(1);
+    final row = await query.getSingleOrNull();
+    return row == null ? null : authUserFromRow(row);
+  }
+
   /// Az [id] fiók, vagy `null`, ha nincs ilyen.
   Future<AuthUser?> get(String id) async {
     final query = _database.select(_database.users)

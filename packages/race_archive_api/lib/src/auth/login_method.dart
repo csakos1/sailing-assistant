@@ -6,7 +6,7 @@ enum LoginMethod {
   /// QR-kód és ujjlenyomat a telefonon.
   qr,
 
-  /// Tartalék-jelszó (csak az `owner`).
+  /// Jelszó: az `owner` sajátja, vagy a csapat közös jelszava (ADR 0060).
   password,
 
   /// Helyreállító kód (csak az `owner`).
