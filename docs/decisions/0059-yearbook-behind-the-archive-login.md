@@ -3,7 +3,8 @@
 ## Státusz
 
 Elfogadva — 2026-12-25. Implementálva: a `feature/yearbook` ágon.
-Élesítve: még nem.
+Élesítve: 2026-12-25, a `main`-ről (`adeef44`). Az Addendum 1 a
+`feature/yearbook-hull-lettering` ágon készül, élesítve: még nem.
 
 A döntések egy része felhasználói döntés, más része Claude javaslata. A
 javaslatokat a pontok „(javaslat)" jelzéssel hordozzák.
@@ -96,6 +97,7 @@ forrás nélkül. A többi biztonsági fejléc közös.
 - **Új lapon nyit:** az évkönyvben sok lapozás van, visszafelé a
   böngésző végigmenne rajtuk, és az archívum újratöltődne.
 - Keskeny ablakban a cím kicsinyül, nem vágódik le.
+- A hajó nevének betűjét az Addendum 1 váltotta le.
 
 ## Szeletek
 
@@ -123,3 +125,23 @@ elérhető.
 - Az évkönyvek évenkénti listáját: a gomb és az útvonal egyetlen,
   2026-os évkönyvről szól.
 - Egy vissza-linket az évkönyvből az archívumba.
+
+## Addendum 1 — A „LOLA" a hajótest betűivel (2026-12-26)
+
+**Felhasználói döntés:** a gombon a „LOLA" ugyanazokkal a betűkkel álljon,
+mint a hajón és az évkönyv borítóján. A részletek javaslatok.
+
+- **Saját betű: `LolaHull`.** Csak L, O és A van benne, 1,4 KB. Az arányai
+  a hajó fotóiról mértek, ugyanazok, amikkel az évkönyv borítója készül.
+  A `tools/yearbook_font/build_lola_hull.py` állítja elő, bájtra
+  ismételhetően. Saját rajz, ezért nincs hozzá licencszöveg.
+- **Miért betű, nem rajz vagy SVG?** A cím így egyetlen szöveg marad: egy
+  alapvonalon áll, együtt kicsinyül, a képernyőolvasó felolvassa, és
+  nem kell hozzá SVG-csomag.
+- **A betűközök** a hajón mért, tág közök; a betűk oldalközeiben vannak.
+- **Méret (felhasználói döntés):** a név ugyanolyan magas, mint a
+  mellette álló „ÉVKÖNYV 2026". A `LolaHull` nagybetű-magassága és
+  metrikái a Sairáéi, ezért ugyanaz a 28 px adja ki.
+- **A név a kódban áll,** nem az ARB-ben: tulajdonnév, és más szöveget ez
+  a betű nem tudna kirajzolni. A `yearbookTitleCaps` ezután csak az
+  „ÉVKÖNYV 2026".

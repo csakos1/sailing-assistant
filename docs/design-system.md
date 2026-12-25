@@ -162,7 +162,7 @@ A méretek (880 px-es oszlop, 640 px-es szövegmérték stb.) layout-konstansok
 az `apps/web` `WebLayout` osztályában, nem tokenek.
 
 Egyetlen szándékos kivétel az évkönyv gombja (ADR 0059 D5): az évkönyv
-színeit és betűjét viseli, hogy kitűnjön. Az értékei az `apps/web`
+színeit és betűit viseli, hogy kitűnjön. Az értékei az `apps/web`
 `YearbookStyle` osztályában élnek, máshol nem használhatók.
 
 ## Implementációs megkötések
