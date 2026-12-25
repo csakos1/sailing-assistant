@@ -5682,7 +5682,8 @@ A 14. kör hexáinak token-leképezése az ADR 0048 Addendum 1 G7-ben van.
 **Az évkönyv gombja (ADR 0059 D5):** a napló AppBarja és évsávja között,
 a tartalom teljes szélességében (`YearbookButton`). Szándékosan az évkönyv
 színeivel és betűjével (`YearbookStyle`, Saira), nem a design-rendszeréből.
-Új böngészőlapon nyit.
+A „LOLA" a hajótest betűivel áll (`LolaHull`, Addendum 1). Új
+böngészőlapon nyit.
 
 **Közös widgetek (Addendum 5):**
 - A `foretack_ui` adja a napló sorát, hónap-fejlécét és stat-csíkját, a
