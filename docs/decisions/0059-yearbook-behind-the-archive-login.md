@@ -4,7 +4,7 @@
 
 Elfogadva — 2026-12-25. Implementálva: a `feature/yearbook` ágon.
 Élesítve: 2026-12-25, a `main`-ről (`adeef44`). Az Addendum 1 élesítve:
-2026-12-26, a `main`-ről (`b13c43f`).
+2026-12-26, a `main`-ről (`b13c43f`), az Addendum 2 ugyanaznap (`3b1ff07`).
 
 A döntések egy része felhasználói döntés, más része Claude javaslata. A
 javaslatokat a pontok „(javaslat)" jelzéssel hordozzák.

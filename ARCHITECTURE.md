@@ -5686,9 +5686,9 @@ színeivel és betűjével (`YearbookStyle`, Saira), nem a design-rendszeréből
 A „LOLA" a hajótest betűivel áll (`LolaHull`, Addendum 1). Új
 böngészőlapon nyit.
 
-**Telefonos nézet (ADR 0061; a Statisztika és a polár-táblázat még
-hátravan):** 600 px-nél keskenyebb vagy 500 px-nél alacsonyabb ablakban, a
-`WebLayout` egyetlen szabálya szerint. Csak az AppBar marad fent, a fejléc
+**Telefonos nézet (ADR 0061; a polár-táblázat még hátravan):** 600 px-nél
+keskenyebb vagy 500 px-nél alacsonyabb ablakban, a `WebLayout` egyetlen
+szabálya szerint. Csak az AppBar marad fent, a fejléc
 többi része görög. A naplón csak lista van; a tulajdonos módosító gombjai
 egy ⋮ menüben. A részletezőn egy sorban legfeljebb három cella áll
 (`StatsStripRows`), a térkép az ablak felét kapja. A táblázatok kétsoros

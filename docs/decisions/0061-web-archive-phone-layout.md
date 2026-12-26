@@ -3,8 +3,8 @@
 ## Státusz
 
 Elfogadva — 2026-12-26. Implementálás alatt, a „Szeletek" sorrendjében.
-A T1–T3 élesítve: 2026-12-26, a `main`-ről (`810cbd2`). A T4 kész a
-`feature/web-mobile-detail` ágon.
+A T1–T4 élesítve: 2026-12-26, a `main`-ről (`3b1ff07`). A T5 kész a
+`feature/web-mobile-stats` ágon.
 
 A döntések egy része felhasználói döntés, más része Claude javaslata. A
 javaslatokat a pontok „(javaslat)" jelzéssel hordozzák.
@@ -242,3 +242,19 @@ javaslatok.
   változik.
 - **A térkép magassága** a `WebLayout.mapHeightOf`-ból jön. Elfordítva az
   ablak fele 206 px volna, ott a 240-es alsó határ él.
+
+## Addendum 4 — A T5 kódjának részletei (2026-12-26)
+
+A Statisztika a jóváhagyott kép szerint készült (D9). A részletek
+javaslatok.
+
+- **Éremtábla:** egy év két sor, két egyforma féllel. Felül az év, mellette
+  az indulások és a dobogós versenyek; alul az osztály- és az abszolút
+  érmek. A fejléc ugyanezt a rácsot kapja, így minden szám a saját címe
+  alatt áll.
+- **Az évad nagy számai:** az arány cellája a másik kettőnél szélesebb, így
+  a „100%" 360 px-en is elfér, kisebb betű nélkül.
+- **Egyformán gyakori szélirányok:** a „NyDNy / NyÉNy" 360 px-en két
+  oszlopban sem fér egy sorba; ilyenkor két sorba törik. A széles nézetben
+  is így viselkedik, ott eddig levágódott volna.
+- **A polár-táblázat** a T6-ig a mai elrendezésével látszik.
