@@ -8,10 +8,18 @@ import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:foretack_web/yearbook/yearbook_button.dart';
 import 'package:foretack_web/yearbook/yearbook_style.dart';
 
+import '../support/app_fonts.dart';
+
 // Az evkonyv gombja onmagaban (ADR 0059 D5); a helyet a naplon a
 // race_log_screen_test nezi.
 
 void main() {
+  // A hajo nevenek magassaga es kozepe csak valodi betuvel merheto.
+  setUpAll(loadAppFonts);
+
+  final boatName = find.text('LOLA');
+  final title = find.text(' ÉVKÖNYV 2026');
+
   Future<void> pumpButton(
     WidgetTester tester, {
     double width = 1280,
@@ -48,7 +56,7 @@ void main() {
     await pumpButton(tester, open: opened.add);
 
     // ACT
-    await tester.tap(find.text('LOLA ÉVKÖNYV 2026'));
+    await tester.tap(title);
     await tester.pump();
 
     // ASSERT: az archivum cookie-ja csak ugyanazon az origon megy at
@@ -60,16 +68,38 @@ void main() {
     await pumpButton(tester);
 
     // ASSERT: a hajo betujeben csak L, O es A van (ADR 0059 Addendum 1)
-    final title = tester.widget<Text>(find.text('LOLA ÉVKÖNYV 2026'));
-    final hullTexts = <String>[];
-    title.textSpan!.visitChildren((span) {
-      if (span is TextSpan &&
-          span.style?.fontFamily == YearbookStyle.hullFontFamily) {
-        hullTexts.add(span.text!);
-      }
-      return true;
-    });
+    final hullTexts = tester
+        .widgetList<Text>(find.byType(Text))
+        .where((text) {
+          return text.style?.fontFamily == YearbookStyle.hullFontFamily;
+        })
+        .map((text) => text.data);
     expect(hullTexts, ['LOLA']);
+  });
+
+  testWidgets('centers a slightly larger boat name on the title', (
+    tester,
+  ) async {
+    // ACT
+    await pumpButton(tester);
+
+    // ASSERT: a sormagassag a betumeret (ADR 0059 Addendum 2)
+    final nameRect = tester.getRect(boatName);
+    final titleRect = tester.getRect(title);
+    expect(nameRect.height, 30);
+    expect(titleRect.height, 28);
+    expect(nameRect.center.dy, titleRect.center.dy);
+  });
+
+  testWidgets('reads the boat name and the title as one label', (tester) async {
+    // ACT
+    await pumpButton(tester);
+
+    // ASSERT
+    expect(
+      tester.getSemantics(find.byType(TextButton)),
+      isSemantics(label: 'LOLA ÉVKÖNYV 2026\nLapozz bele', isButton: true),
+    );
   });
 
   testWidgets('spans the content of the column', (tester) async {
@@ -90,11 +120,10 @@ void main() {
     // ASSERT: a cim kisebb lesz, nem log ki es nem takar
     expect(tester.takeException(), isNull);
     final rect = buttonRect(tester);
-    final title = tester.getRect(find.text('LOLA ÉVKÖNYV 2026'));
     final action = tester.getRect(find.text('Lapozz bele'));
     expect(rect.width, 320);
-    expect(title.left, greaterThanOrEqualTo(rect.left));
-    expect(title.right, lessThan(action.left));
+    expect(tester.getRect(boatName).left, greaterThanOrEqualTo(rect.left));
+    expect(tester.getRect(title).right, lessThan(action.left));
     expect(action.right, lessThan(rect.right));
   });
 }
