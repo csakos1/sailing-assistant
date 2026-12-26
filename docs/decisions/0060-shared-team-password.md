@@ -3,7 +3,7 @@
 ## Státusz
 
 Elfogadva — 2026-12-25. Implementálva: a `feature/yearbook` ágon.
-Élesítve: még nem.
+Élesítve: 2026-12-26, a `main`-ről (`b13c43f`).
 
 A döntések egy része felhasználói döntés, más része Claude javaslata. A
 javaslatokat a pontok „(javaslat)" jelzéssel hordozzák.
