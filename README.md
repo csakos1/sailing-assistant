@@ -42,7 +42,8 @@ boat's polar.
 
 The **phone is the brain**, the **Wear OS watch is the glanceable display** on
 deck, and a **private web archive** keeps every race since 2021. Position,
-heading, wind and speed come from the instruments, not the phone GPS.
+heading, wind and speed come from the instruments; the phone's own GPS only sets
+the clock to exact GPS time.
 
 Everything assumes that **debugging on the water is impossible**: every
 calculation can be replayed from recorded NMEA 0183 logs on the couch.
@@ -53,7 +54,17 @@ calculation can be replayed from recorded NMEA 0183 logs on the couch.
 
 ## What it does
 
+The screens below are the real app widgets with **made-up demo data**. The UI is
+in Hungarian.
+
 ### Phone (Android)
+
+<p align="center">
+  <img src="assets/screenshots/phone-race.png" width="24%" alt="Instruments during a race: predicted TWA 63° at the next mark, 6° correction to the right, distance, ETA, target speed and VMG"/>
+  <img src="assets/screenshots/phone-instruments.png" width="24%" alt="Instruments without a race: boat speed, target speed percentage, VMG, TWA and TWS"/>
+  <img src="assets/screenshots/phone-races.png" width="24%" alt="Upcoming races, today's race highlighted with its start time"/>
+  <img src="assets/screenshots/phone-race-log.png" width="24%" alt="Race log of a season with time on the water, distance and top speed"/>
+</p>
 
 Three tabs — **Races · Instruments · Race log**.
 
@@ -66,6 +77,9 @@ Three tabs — **Races · Instruments · Race log**.
   late).
 - **Racing view.** Predicted TWA at the next mark (with confidence), course
   correction, current TWA, distance, ETA, target speed and VMG.
+- **Target speed from the boat's own polar.** Built from every season's data,
+  smoothed, and dense in light wind; a known error of the speed sensor is
+  corrected live.
 - **Automatic mark rounding and finish**, with a manual "mark rounded" button.
 - **Background engine** in a foreground service: keeps running with the screen
   off, survives a swiped-away app, stops itself after 10 minutes without the
@@ -73,27 +87,53 @@ Three tabs — **Races · Instruments · Race log**.
 - **Warnings** for a lost connection, lost GPS, unsynced time, suspect heading,
   missing polar, short wind history and shallow water.
 - **Safety map** of restricted areas and fixed navigation marks.
-- **Race log** by year with totals, **post-race analysis** of the mark
-  predictions, and a shareable track image.
+- **Race log** by year with totals; every race has its track coloured by speed,
+  its speed and distance figures, and a shareable track image. Debug builds also
+  compare the mark predictions with what happened.
 - **Web sign-in**: scan the archive's QR code and confirm with a fingerprint.
 
 ### Watch (Wear OS)
 
-A downsampled view of the phone's state over the Wearable Data Layer: next
-mark, speed, mark rounding (with a "mark rounded" button), haptic confidence
-and shallow-water alerts. It never sees the raw NMEA stream.
+<p align="center">
+  <img src="assets/screenshots/watch-next-mark.png" width="21%" alt="Next mark on the watch: predicted TWA with a confidence arc, correction and ETA"/>
+  <img src="assets/screenshots/watch-speed.png" width="21%" alt="Speed on the watch: SOG, target speed percentage, VMG and steering correction"/>
+  <img src="assets/screenshots/watch-round-mark.png" width="21%" alt="Press-and-hold button that confirms a rounded mark"/>
+  <img src="assets/screenshots/watch-next-mark-night.png" width="21%" alt="Next mark in the red night theme"/>
+</p>
+
+A downsampled view of the phone's state over the Wearable Data Layer. It never
+sees the raw NMEA stream.
+
+- **Three pages**, turned by swipe or with the bezel: speed, next mark, and a
+  press-and-hold button that confirms a rounded mark.
+- **Haptics** when the prediction becomes confident, and a full-screen
+  **shallow-water alert** with a long vibration.
+- **Night theme** in dimmed red-orange, switched on by itself at sunset.
+- Stays readable in ambient mode, where the predicted TWA remains on screen.
 
 ### Web archive (private)
+
+<p align="center">
+  <img src="assets/screenshots/web-race-table.png" width="97%" alt="Race table of a season: placings, times, distance, speed and wind"/>
+</p>
+<p align="center">
+  <img src="assets/screenshots/web-phone-log.png" width="24%" alt="The race log in a phone browser"/>
+  <img src="assets/screenshots/web-phone-stats.png" width="24%" alt="Season statistics in a phone browser: podium races and placings"/>
+  <img src="assets/screenshots/web-phone-polar.png" width="24%" alt="Polar performance of each race in a phone browser"/>
+</p>
 
 A Flutter web app over a small Dart server, behind sign-in:
 
 - every race since 2021 — telemetry races uploaded from the phone and manual
   races imported from the old spreadsheet, with tracks from the voyage recorder;
-- results (class, overall, monohull), official start and finish times;
+- a list and a sortable **table**, with results (class, overall, monohull) and
+  official start and finish times;
 - season statistics and **polar performance** (time spent at % of polar);
+- its own **phone layout**, because the crew mostly opens it on a phone;
 - a full export (databases + JSON) as a single archive;
-- **QR + fingerprint sign-in** through the phone app; an owner who edits and
-  read-only crew members who only view.
+- **sign-in** with a QR code and a fingerprint through the phone app, or with the
+  crew's shared password; the owner edits, everyone else only views;
+- the boat's yearbook, a separate static site served behind the same sign-in.
 
 ---
 
@@ -149,7 +189,8 @@ sailing-assistant/
 │   ├── phone/             # Android app: race UI, race engine host, web sign-in
 │   ├── watch/             # Wear OS app
 │   ├── web/               # Flutter web: the race archive
-│   └── web_server/        # Dart server + CLIs (import, sign-in admin, GeoIP)
+│   └── web_server/        # Dart server + CLIs (import, polar builder, sign-in
+│                          #   admin, GeoIP)
 ├── packages/
 │   ├── domain/            # Pure Dart: entities, value objects, use cases
 │   ├── data/              # NMEA 0183 client and parsers, race engine, Drift DB
@@ -163,9 +204,12 @@ sailing-assistant/
 │   ├── race_analyzer/     # Post-race analysis of the mark predictions
 │   ├── prediction_probe/  # Replay harness for the prediction model
 │   ├── legacy_race_log/   # Converts the old spreadsheet race log to JSON
+│   ├── web_icons/         # Builds the browser tab icons from the app icon
+│   ├── yearbook_font/     # Builds the font of the boat's hull lettering
 │   └── dev/               # Local web development (Caddy, phone stand-in)
 ├── deploy/                # VPS deploy, backups, crew APK release
-├── docs/                  # ADRs, design spec, on-device test guide, plans
+├── assets/                # README banner and screenshots
+├── docs/                  # ADRs, design system, on-device test guide, plans
 └── ARCHITECTURE.md        # The north star — read this first
 ```
 
@@ -275,6 +319,8 @@ every regression has to be catchable from the couch.
   backups pulled to the developer's machine.
 - **Crew app:** the same phone app for everyone; a release APK is published
   through the archive, and the server decides who is owner and who is crew.
+- **Yearbook:** static pages copied to the VPS separately; they are not part of
+  this repository.
 
 Everything is in [`deploy/README.md`](deploy/README.md). Configuration and
 secrets stay out of the repository.
@@ -283,9 +329,10 @@ secrets stay out of the repository.
 
 ## Status
 
-The phone app, the watch app and the web archive are in use. Open ideas and
-postponed work are listed in [`docs/deferred.md`](docs/deferred.md); every
-design decision is an ADR in [`docs/decisions/`](docs/decisions/).
+The phone app, the watch app and the web archive are in use. The next steps are
+in [`docs/PLAN.md`](docs/PLAN.md), postponed work is in
+[`docs/deferred.md`](docs/deferred.md), and every design decision is an ADR in
+[`docs/decisions/`](docs/decisions/). Most of these documents are in Hungarian.
 
 This is a personal project. Issues and questions are welcome.
 
