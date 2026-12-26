@@ -145,3 +145,26 @@ mint a hajón és az évkönyv borítóján. A részletek javaslatok.
 - **A név a kódban áll,** nem az ARB-ben: tulajdonnév, és más szöveget ez
   a betű nem tudna kirajzolni. A `yearbookTitleCaps` ezután csak az
   „ÉVKÖNYV 2026".
+
+## Addendum 2 — A cím betűje és a „LOLA" mérete (2026-12-26)
+
+**Felhasználói kérés:** a „LOLA" legyen egy kicsit nagyobb, de ne sokkal,
+és álljon középen. Négy kirajzolt változatból a 30 px-est választotta. A
+részletek javaslatok.
+
+- **A hiba:** a cím a valódi képernyőn nem a D5 szerinti keskeny, 900-as
+  Sairával jelent meg, hanem a normál szélességű 600-assal, gépi
+  vastagítással. A két fájl egy `Saira` családban volt, és a motor egy
+  családon belül előbb a szélességet egyezteti, csak utána a vastagságot.
+  Az Addendum 1 „ugyanolyan magas" szabálya a keskeny betűre volt
+  számolva, ezért látszott a „LOLA" kisebbnek a mellette álló címnél.
+- **A javítás:** a keskeny vágás külön családot kap (`Saira Condensed`).
+  Eltérő szélességű betű máskor se kerüljön közös családba.
+- **Méret:** a „LOLA" 30 px, a cím marad 28. Ez felülírja az Addendum 1
+  „ugyanolyan magas" pontját.
+- **Középre igazítás:** a cím két külön szöveg egy sorban. Közös
+  alapvonalon a nagyobb szó csak fölfelé nőne; így a két felirat közepe
+  esik egybe. A képernyőolvasó továbbra is egyetlen címet olvas.
+- **Teszt:** valódi betűkkel méri, hogy a cím a keskeny vágással jelenik
+  meg. A korábbi teszt csak a családnév meglétét nézte, ezért nem vette
+  észre a hibát.
