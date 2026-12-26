@@ -57,18 +57,7 @@ class YearbookButton extends ConsumerWidget {
                   child: FittedBox(
                     fit: BoxFit.scaleDown,
                     alignment: Alignment.centerLeft,
-                    child: Text.rich(
-                      TextSpan(
-                        style: YearbookStyle.title,
-                        children: [
-                          const TextSpan(
-                            text: _boatName,
-                            style: YearbookStyle.boatName,
-                          ),
-                          TextSpan(text: ' ${l10n.yearbookTitleCaps}'),
-                        ],
-                      ),
-                    ),
+                    child: _Title(title: l10n.yearbookTitleCaps),
                   ),
                 ),
                 _ActionLabel(label: l10n.yearbookOpen),
@@ -108,6 +97,31 @@ class YearbookButton extends ConsumerWidget {
         ? YearbookStyle.onAccent.withValues(alpha: 0.1)
         : Colors.transparent;
   }
+}
+
+/// A cím: a hajó neve a hajótest betűivel, mellette a [title].
+///
+/// Két külön szöveg, mert a név egy árnyalattal nagyobb: közös alapvonalon
+/// csak fölfelé nőne, így viszont a két felirat közepe esik egybe (ADR 0059
+/// Addendum 2). A képernyőolvasónak ez továbbra is egyetlen cím.
+class _Title extends StatelessWidget {
+  const _Title({required this.title});
+
+  final String title;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    label: '$_boatName $title',
+    excludeSemantics: true,
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        const Text(_boatName, style: YearbookStyle.boatName),
+        // A szóköz a cím betűjéből jön, mintha egy szöveg volnának.
+        Text(' $title', style: YearbookStyle.title),
+      ],
+    ),
+  );
 }
 
 /// A gomb jobb szélén álló sötétkék doboz, mint az évkönyv borítóján.

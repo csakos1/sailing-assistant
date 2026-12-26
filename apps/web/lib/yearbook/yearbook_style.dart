@@ -12,6 +12,11 @@ abstract final class YearbookStyle {
   /// A Saira családneve; a `pubspec.yaml` ezen a néven deklarálja.
   static const String fontFamily = 'Saira';
 
+  /// A Saira keskeny (75%-os) vágása. Külön család, mert egy családon
+  /// belül a szélesség erősebb a vastagságnál, és a cím a normál
+  /// szélességű betűvel jelenne meg (ADR 0059 Addendum 2).
+  static const String condensedFontFamily = 'Saira Condensed';
+
   /// A hajótest feliratának betűje; csak L, O és A van benne (ADR 0059
   /// Addendum 1).
   static const String hullFontFamily = 'LolaHull';
@@ -28,14 +33,17 @@ abstract final class YearbookStyle {
   /// A felirat a sötétkék dobozon.
   static const Color onNavy = Color(0xFFFFFFFF);
 
-  /// A hajó neve a cím elején; csak az eltérés a [title]-höz képest.
+  /// A hajó neve a cím előtt, egy árnyalattal nagyobb a [title]-nél (ADR
+  /// 0059 Addendum 2).
   ///
-  /// A betű nagybetű-magassága és metrikái a Sairáéi, ezért a [title]
-  /// méretében a név ugyanolyan magas, mint a cím többi része. A
-  /// betűközök a hajón mértek, és a betűben vannak: ritkítás nem kell.
+  /// A betűközök a hajón mértek, és a betűben vannak: ritkítás nem kell.
   static const TextStyle boatName = TextStyle(
     fontFamily: hullFontFamily,
+    fontSize: 30,
+    fontWeight: FontWeight.w900,
     letterSpacing: 0,
+    height: 1,
+    leadingDistribution: TextLeadingDistribution.even,
   );
 
   /// A cím: a borító verzál, ritkított felirata.
@@ -43,7 +51,7 @@ abstract final class YearbookStyle {
   /// Az egyenletes `leadingDistribution` teszi a verzált a sor közepére: a
   /// Saira felső betűszára jóval nagyobb az alsónál.
   static const TextStyle title = TextStyle(
-    fontFamily: fontFamily,
+    fontFamily: condensedFontFamily,
     fontSize: 28,
     fontWeight: FontWeight.w900,
     letterSpacing: 1.7,

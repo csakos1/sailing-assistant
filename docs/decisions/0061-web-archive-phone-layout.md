@@ -2,8 +2,9 @@
 
 ## Státusz
 
-Elfogadva — 2026-12-26. Implementálás alatt a `feature/web-mobile` ágon,
-a „Szeletek" sorrendjében. Élesítve: még nem.
+Elfogadva — 2026-12-26. Implementálás alatt, a „Szeletek" sorrendjében.
+A T1–T3 élesítve: 2026-12-26, a `main`-ről (`810cbd2`). A T4 kész a
+`feature/web-mobile-detail` ágon.
 
 A döntések egy része felhasználói döntés, más része Claude javaslata. A
 javaslatokat a pontok „(javaslat)" jelzéssel hordozzák.
@@ -226,3 +227,18 @@ részletek javaslatok.
   koppintható, nem csak a szám.
 - **Tördelés:** hat szezonnál az évek 440 px-en egy sorba férnek, 412 és
   360 px-en kettőbe törnek. A következő szezonnal ez 440 px-en is előjön.
+
+## Addendum 3 — A T4 kódjának részletei (2026-12-26)
+
+A részletező a jóváhagyott kép szerint készült (D8). A részletek
+javaslatok.
+
+- **Tördelés a hívónál:** a stat-csík a telefonos appé is, ezért nem az
+  változott. A `StatsStripRows` telefonon több csíkba osztja a cellákat;
+  egy csonka utolsó sor cellái is kitöltik a szélességet.
+- **A helyezések** legfeljebb hárman vannak, azok egy sorban maradnak.
+- **A polár nagy számai** telefonon kisebb jobb betétet kapnak: 360 px-en
+  a „103,1 %" így fér el a fél képernyős cellában. A számok mérete nem
+  változik.
+- **A térkép magassága** a `WebLayout.mapHeightOf`-ból jön. Elfordítva az
+  ablak fele 206 px volna, ott a 240-es alsó határ él.
