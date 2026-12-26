@@ -1276,6 +1276,12 @@ abstract class WebLocalizations {
   /// **'Export'**
   String get logExport;
 
+  /// A napló telefonos ⋮ menüjének tooltipje: Export, Új verseny, Feltöltés (ADR 0061 D3).
+  ///
+  /// In hu, this message translates to:
+  /// **'További műveletek'**
+  String get logMoreActions;
+
   /// A Statisztika-képernyő címe (ADR 0049 D2).
   ///
   /// In hu, this message translates to:
@@ -1773,6 +1779,18 @@ abstract class WebLocalizations {
   /// In hu, this message translates to:
   /// **'VAGY JELSZÓVAL'**
   String get signInFallbackLabelCaps;
+
+  /// A jelszómező címkéje telefonon, ahol a mező felül áll (verzál, ADR 0061 D7).
+  ///
+  /// In hu, this message translates to:
+  /// **'JELSZÓ'**
+  String get signInPasswordLabelCaps;
+
+  /// Link telefonon a jelszómező alatt; megnyomva megjelenik a QR-kód (ADR 0061 D7).
+  ///
+  /// In hu, this message translates to:
+  /// **'Belépés QR-kóddal'**
+  String get signInShowQr;
 
   /// A tartalék űrlap gombja (17e-1).
   ///

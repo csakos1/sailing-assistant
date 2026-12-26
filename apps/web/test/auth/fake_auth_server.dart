@@ -87,10 +87,13 @@ class FakeAuthServer {
     return http.Response('', 404);
   }
 
-  /// A teljes webes app ezzel a szerverrel, 1280 x 1000-es nezetben.
-  Future<void> pumpApp(WidgetTester tester) async {
+  /// A teljes webes app ezzel a szerverrel, [window] meretu ablakban.
+  Future<void> pumpApp(
+    WidgetTester tester, {
+    Size window = const Size(1280, 1000),
+  }) async {
     tester.view
-      ..physicalSize = const Size(1280, 1000)
+      ..physicalSize = window
       ..devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final client = MockClient(handle);

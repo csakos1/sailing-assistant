@@ -651,6 +651,9 @@ class WebLocalizationsHu extends WebLocalizations {
   String get logExport => 'Export';
 
   @override
+  String get logMoreActions => 'További műveletek';
+
+  @override
   String get statsTitle => 'Statisztika';
 
   @override
@@ -918,6 +921,12 @@ class WebLocalizationsHu extends WebLocalizations {
 
   @override
   String get signInFallbackLabelCaps => 'VAGY JELSZÓVAL';
+
+  @override
+  String get signInPasswordLabelCaps => 'JELSZÓ';
+
+  @override
+  String get signInShowQr => 'Belépés QR-kóddal';
 
   @override
   String get signInSubmit => 'Belépés';

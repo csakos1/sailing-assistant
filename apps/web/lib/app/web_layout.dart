@@ -1,8 +1,30 @@
+import 'package:flutter/widgets.dart';
+
 /// A web makettjének nem-token méretei (ADR 0047 Addendum 4 E3).
 ///
 /// Egyetlen fogyasztójuk a web, ezért itt élnek, nem a `foretack_ui`-ban.
 /// Ha egy érték közös widgetbe kerül, az a widget saját konstansa lesz.
+///
+/// Itt él a telefonos nézet egyetlen szabálya is ([isPhone]).
 abstract final class WebLayout {
+  /// Ennél keskenyebb ablakban telefonos a nézet (ADR 0061 D1).
+  static const double phoneBelowWidth = 600;
+
+  /// Ennél alacsonyabb ablakban is telefonos a nézet: egy elfordított
+  /// telefon szélesebb 600 px-nél, de a széles nézet rögzített fejléce
+  /// alig hagyna helyet a listának (ADR 0061 D1).
+  static const double phoneBelowHeight = 500;
+
+  /// Egy koppintható elem legkisebb magassága telefonon (ADR 0061 D11).
+  static const double touchTargetHeight = 48;
+
+  /// Telefonos nézet kell-e az ablakba (ADR 0061 D1). Az ablak mérete
+  /// dönt, nem az eszköz fajtája.
+  static bool isPhone(BuildContext context) {
+    final size = MediaQuery.sizeOf(context);
+    return size.width < phoneBelowWidth || size.height < phoneBelowHeight;
+  }
+
   /// A tartalom-oszlop legnagyobb szélessége; keskenyebb ablakban kitölti.
   static const double columnMaxWidth = 880;
 
