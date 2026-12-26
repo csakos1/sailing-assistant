@@ -39,7 +39,8 @@ final class PolarTableLine {
   /// A vezető terület szövege: a rang, vagy az évszám.
   final String? lead;
 
-  /// A dátum (`06.27.`); keskenyen az alcím elejére kerül.
+  /// A dátum (`06.27.`); keskenyen az alcím elejére, telefonon a név mellé
+  /// kerül.
   final String? date;
 
   /// A fő felirat: a verseny neve, a versenyszám vagy az összesítő neve.
@@ -48,10 +49,12 @@ final class PolarTableLine {
   /// Halk toldalék a felirat után (pl. „vers.").
   final String? titleSuffix;
 
-  /// Az alcím (menetidő, „kevés adat").
+  /// Az alcím (menetidő, „kevés adat"); telefonon csak mutatók nélkül
+  /// látszik, a számok helyén.
   final String? subtitle;
 
-  /// Igaz, ha az alcím elé a közelítő jel (≈) kerül.
+  /// Igaz, ha a közelítő jel (≈) is látszik: az alcím, telefonon a dátum
+  /// előtt.
   final bool isApproximate;
 
   /// Igaz, ha a felirat halk (kevés adat).

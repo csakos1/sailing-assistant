@@ -11,8 +11,8 @@ import '../support/phone_windows.dart';
 import '../support/sample_summaries.dart';
 import 'season_fixtures.dart';
 
-// A Statisztika telefonon (ADR 0061 D9). A polar-tablazat kulon szelet,
-// ezert itt a szerveren nincs polar.
+// A Statisztika telefonon (ADR 0061 D9). A polar-tablazatot a
+// season_polar_phone_test nezi, ezert itt a szerveren nincs polar.
 
 void main() {
   setUpAll(loadAppFonts);
