@@ -859,6 +859,10 @@
   "@logExport": {
     "description": "A napló AppBar ikon-gombjának tooltipje, amely a teljes exportot (tar.gz) tölti le (ADR 0050 Addendum 3 G1)."
   },
+  "logMoreActions": "További műveletek",
+  "@logMoreActions": {
+    "description": "A napló telefonos ⋮ menüjének tooltipje: Export, Új verseny, Feltöltés (ADR 0061 D3)."
+  },
   "statsTitle": "Statisztika",
   "@statsTitle": {
     "description": "A Statisztika-képernyő címe (ADR 0049 D2)."
@@ -1233,6 +1237,14 @@
   "signInFallbackLabelCaps": "VAGY JELSZÓVAL",
   "@signInFallbackLabelCaps": {
     "description": "A QR alatti jelszómező címkéje (verzál, ADR 0060 D6). A helyreállító kódot is ez a mező fogadja."
+  },
+  "signInPasswordLabelCaps": "JELSZÓ",
+  "@signInPasswordLabelCaps": {
+    "description": "A jelszómező címkéje telefonon, ahol a mező felül áll (verzál, ADR 0061 D7)."
+  },
+  "signInShowQr": "Belépés QR-kóddal",
+  "@signInShowQr": {
+    "description": "Link telefonon a jelszómező alatt; megnyomva megjelenik a QR-kód (ADR 0061 D7)."
   },
   "signInSubmit": "Belépés",
   "@signInSubmit": {

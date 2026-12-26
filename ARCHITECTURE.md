@@ -5685,6 +5685,13 @@ színeivel és betűjével (`YearbookStyle`, Saira), nem a design-rendszeréből
 A „LOLA" a hajótest betűivel áll (`LolaHull`, Addendum 1). Új
 böngészőlapon nyit.
 
+**Telefonos nézet (ADR 0061; elfogadva, még nem implementálva):** 600
+px-nél keskenyebb vagy 500 px-nél alacsonyabb ablakban, a `WebLayout`
+egyetlen szabálya szerint. Csak az AppBar marad fent, a fejléc többi része
+görög. A naplón csak lista van; a tulajdonos módosító gombjai egy ⋮
+menüben. A táblázatok kétsoros sorok, vízszintes görgetés nincs. A belépő
+oldalon a jelszó áll felül. A széles nézet nem változik.
+
 **Közös widgetek (Addendum 5):**
 - A `foretack_ui` adja a napló sorát, hónap-fejlécét és stat-csíkját, a
   státusz-csíkot, a bója-sort, a `TrackStatsRow`-t, a `TrackMap`-et és

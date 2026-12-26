@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foretack_ui/foretack_ui.dart';
 import 'package:foretack_web/app/web_column.dart';
+import 'package:foretack_web/app/web_layout.dart';
 import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:foretack_web/race_log/race_log_providers.dart';
 import 'package:foretack_web/race_log/race_log_view.dart';
@@ -12,7 +13,8 @@ import 'package:foretack_web/race_log/race_log_view.dart';
 /// A választás a közös `logPeriodProvider`-be íródik, így a két képernyőn
 /// mindig ugyanaz az időszak látszik. A sáv teljes szélességű, a tartalma
 /// az oszlopban (E3). A napló a jobb szélére a nézetváltót teszi
-/// ([trailing], ADR 0048 Addendum 8 Q2).
+/// ([trailing], ADR 0048 Addendum 8 Q2). Telefonon az évválasztó a
+/// telefonos elrendezését kapja (ADR 0061 D6).
 ///
 /// A `WebLocalizations.of(context)!` biztonságos: a `MaterialApp`
 /// regisztrálja a delegátorokat.
@@ -27,7 +29,8 @@ class LogPeriodBand extends ConsumerWidget {
   /// A napló kész nézete: az évek, a választott év és a versenyszám.
   final RaceLogView view;
 
-  /// A sáv jobb szélén álló elem; a Statisztika-képernyőn nincs.
+  /// A sáv jobb szélén álló elem; a Statisztika-képernyőn és telefonon
+  /// nincs.
   final Widget? trailing;
 
   @override
@@ -54,6 +57,7 @@ class LogPeriodBand extends ConsumerWidget {
                   ref.read(logPeriodProvider.notifier).chooseAllYears(),
             ),
       countLabel: l10n.logRaceCountCaps(view.raceCount),
+      isPhoneLayout: WebLayout.isPhone(context),
     );
     return ColoredBox(
       color: Theme.of(context).colorScheme.surfaceContainer,

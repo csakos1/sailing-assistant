@@ -8,6 +8,7 @@ void main() {
     required List<RaceLogYearEntry> years,
     String? leadingLabel,
     RaceLogYearOption? allYearsOption,
+    bool isPhoneLayout = false,
   }) async {
     await tester.pumpWidget(
       MaterialApp(
@@ -18,6 +19,7 @@ void main() {
             leadingLabel: leadingLabel,
             allYearsOption: allYearsOption,
             countLabel: '6 VERSENY',
+            isPhoneLayout: isPhoneLayout,
           ),
         ),
       ),
@@ -142,6 +144,85 @@ void main() {
     testWidgets('has no all-years option without one', (tester) async {
       await pumpSelector(tester, years: yearsWith(2026));
 
+      expect(find.text('ÖSSZES'), findsNothing);
+    });
+  });
+
+  // ADR 0061 D6, D11
+  group('RaceLogYearSelector on a phone', () {
+    testWidgets('gives every year a finger-sized target', (tester) async {
+      // ACT
+      await pumpSelector(
+        tester,
+        years: yearsWith(2025),
+        allYearsOption: (label: 'ÖSSZES', onSelected: () {}),
+        isPhoneLayout: true,
+      );
+
+      // ASSERT
+      final targets = tester.renderObjectList<RenderBox>(find.byType(InkWell));
+      expect(targets, hasLength(4));
+      for (final target in targets) {
+        expect(
+          target.size.height,
+          greaterThanOrEqualTo(RaceLogYearSelector.touchTargetHeight),
+        );
+      }
+    });
+
+    testWidgets('reports a tap above the digits', (tester) async {
+      // ARRANGE
+      final picked = <String>[];
+      await pumpSelector(
+        tester,
+        years: yearsWith(2025, onPick: picked.add),
+        isPhoneLayout: true,
+      );
+      final digits = tester.getRect(find.text('2024'));
+
+      // ACT: a cella teteje, a szam folott
+      await tester.tapAt(Offset(digits.center.dx, digits.top - 20));
+
+      // ASSERT
+      expect(picked, ['2024']);
+    });
+
+    testWidgets('moves the all-years option next to the count', (
+      tester,
+    ) async {
+      // ARRANGE
+      var allTaps = 0;
+      await pumpSelector(
+        tester,
+        years: yearsWith(2026),
+        allYearsOption: (label: 'ÖSSZES', onSelected: () => allTaps++),
+        isPhoneLayout: true,
+      );
+
+      // ACT
+      await tester.tap(find.text('ÖSSZES'));
+
+      // ASSERT
+      final count = tester.getRect(find.text('6 VERSENY'));
+      final allYears = tester.getRect(find.text('ÖSSZES'));
+      expect(allTaps, 1);
+      expect(allYears.center.dy, closeTo(count.center.dy, 1));
+      expect(allYears.left, greaterThan(count.right));
+    });
+
+    testWidgets('leads with the range when all years are shown', (
+      tester,
+    ) async {
+      // ACT
+      await pumpSelector(
+        tester,
+        years: yearsWith(null),
+        leadingLabel: '2024–2026',
+        isPhoneLayout: true,
+      );
+
+      // ASSERT
+      expect(fontSizeOf(tester, '2024–2026'), numeralMediumStyle.fontSize);
       expect(find.text('ÖSSZES'), findsNothing);
     });
   });

@@ -5,7 +5,8 @@ import 'package:foretack_web/app/web_layout.dart';
 /// A napló AppBarjának ghost gombja ikonnal és felirattal (19d, ADR 0048
 /// Addendum 8 Q3): Statisztika, Export, Új verseny.
 ///
-/// Tooltip nincs, mert a felirat kiírja, mit csinál.
+/// Tooltip nincs, mert a felirat kiírja, mit csinál. Telefonon a képe
+/// ugyanekkora, de a koppintható területe 48 px (ADR 0061 D11).
 class LogAppBarButton extends StatelessWidget {
   /// Gomb a [label] felirattal és az [icon] ikonnal.
   const LogAppBarButton({
@@ -29,7 +30,11 @@ class LogAppBarButton extends StatelessWidget {
     onPressed: onPressed,
     icon: Icon(icon),
     label: Text(label),
-    style: logAppBarGhostStyle(Theme.of(context).colorScheme),
+    style: logAppBarGhostStyle(Theme.of(context).colorScheme).copyWith(
+      tapTargetSize: WebLayout.isPhone(context)
+          ? MaterialTapTargetSize.padded
+          : MaterialTapTargetSize.shrinkWrap,
+    ),
   );
 }
 

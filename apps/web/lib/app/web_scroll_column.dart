@@ -10,14 +10,22 @@ import 'package:foretack_web/app/web_column.dart';
 /// [children] egyenként áll a [WebColumn]-ban. A görgetősáv így az ablak
 /// jobb szélén van, ahogy egy weboldalon megszokott.
 ///
+/// A [header] elemei a lista tetején, vele együtt görögnek, de az ablak
+/// teljes szélességét kapják: a saját hátterük így szélétől széléig ér.
+///
 /// A lista lusta: a gyerekeket csak a látható tartományban rendereli.
 class WebScrollColumn extends StatelessWidget {
-  /// Görgethető oszlop a [children] körül, alul [bottomPadding] térrel.
+  /// Görgethető oszlop a [children] körül, fölötte a [header] elemeivel,
+  /// alul [bottomPadding] térrel.
   const WebScrollColumn({
     required this.children,
+    this.header = const [],
     this.bottomPadding = 0,
     super.key,
   });
+
+  /// Az oszlop fölötti, teljes szélességű elemek, fentről lefelé.
+  final List<Widget> header;
 
   /// Az oszlop tartalma, fentről lefelé.
   final List<Widget> children;
@@ -29,6 +37,9 @@ class WebScrollColumn extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ListView(
     padding: EdgeInsets.only(bottom: bottomPadding),
-    children: [for (final child in children) WebColumn(child: child)],
+    children: [
+      ...header,
+      for (final child in children) WebColumn(child: child),
+    ],
   );
 }

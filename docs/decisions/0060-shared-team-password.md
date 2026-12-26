@@ -3,7 +3,7 @@
 ## Státusz
 
 Elfogadva — 2026-12-25. Implementálva: a `feature/yearbook` ágon.
-Élesítve: még nem.
+Élesítve: 2026-12-26, a `main`-ről (`b13c43f`).
 
 A döntések egy része felhasználói döntés, más része Claude javaslata. A
 javaslatokat a pontok „(javaslat)" jelzéssel hordozzák.
@@ -87,6 +87,9 @@ Verifikált tények:
   (`deploy/README.md` 17.3).
 
 ### D6 — A belépő oldal (felhasználói döntés)
+
+> **Telefonos nézetben felülírta az ADR 0061 D7** (2026-12-26): ott a
+> jelszómező áll felül, a QR egy link mögött.
 
 - A QR-kód és alatta a jelszómező egy oldalon, külön gomb vagy lapváltás
   nélkül. A mező felirata „VAGY JELSZÓVAL"; a helyreállító kódot is

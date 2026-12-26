@@ -10,27 +10,36 @@ import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:race_archive_api/race_archive_api.dart';
 import 'package:shared/shared.dart';
 
-/// A jelszavas belépés űrlapja a QR alatt (17e, ADR 0051 Addendum 7 P5,
-/// ADR 0060 D6).
+/// A jelszavas belépés űrlapja (17e, ADR 0051 Addendum 7 P5): széles
+/// nézetben a QR alatt (ADR 0060 D6), telefonon fölötte (ADR 0061 D7).
 ///
 /// Egyetlen rejtett mező, név nélkül: a csapat közös jelszava, vagy az
 /// `owner` jelszava, illetve helyreállító kódja. A beírt szöveg csak az
 /// űrlap állapotában él, a belépéssel vele vész.
 ///
 /// A mező nem kér magától fókuszt: alacsony ablakban a lap a mezőhöz
-/// görgetne, és a QR kicsúszna a képből.
+/// görgetne, és a QR kicsúszna a képből, telefonon pedig a billentyűzet
+/// takarná el a lap felét.
 ///
 /// A `WebLocalizations.of(context)!` és a `TextTones` biztonságos: a
 /// `MaterialApp` és a `foretackTheme` regisztrálja őket.
 class FallbackSignInForm extends ConsumerStatefulWidget {
-  /// Űrlap; a sikeres belépést az [onSignedIn] kapja.
-  const FallbackSignInForm({required this.onSignedIn, super.key});
+  /// Űrlap a mező fölötti [label] felirattal; a sikeres belépést az
+  /// [onSignedIn] kapja.
+  const FallbackSignInForm({
+    required this.label,
+    required this.onSignedIn,
+    super.key,
+  });
 
   /// Az űrlap szélessége (17e).
   static const double width = 320;
 
   /// A mező és a gomb magassága (17e).
   static const double controlHeight = 48;
+
+  /// A mező felirata (verzál).
+  final String label;
 
   /// A sikeres belépés a fiókkal.
   final void Function(AccountInfo account) onSignedIn;
@@ -131,7 +140,7 @@ class _FallbackSignInFormState extends ConsumerState<FallbackSignInForm> {
         spacing: 10,
         children: [
           Text(
-            l10n.signInFallbackLabelCaps,
+            widget.label,
             style: sectionLabelStyle.copyWith(color: low),
           ),
           Opacity(opacity: _isLocked ? 0.35 : 1, child: _field(context)),

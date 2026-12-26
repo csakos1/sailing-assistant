@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:foretack_web/app/web_layout.dart';
 
-/// A napló AppBarjának ikon-gombja (Statisztika, Export).
+/// A napló AppBarjának ikon-gombja: a fiók-menüé keskeny ablakban (ADR
+/// 0051 Addendum 1 H4), és telefonon a ⋮ menüé (ADR 0061 D3).
 ///
-/// Szöveggel egy 800 px-es ablakban már nem férnének el a többi vezérlő
-/// mellett (ADR 0049 Addendum 1 P1, ADR 0050 Addendum 3 G1); a többi
-/// vezérlővel egy magas (ADR 0048 Addendum 5 L6).
+/// A többi vezérlővel egy magas (ADR 0048 Addendum 5 L6). Telefonon a
+/// képe ugyanekkora, de a koppintható területe 48 px (ADR 0061 D11).
 class LogAppBarIconButton extends StatelessWidget {
   /// Gomb az [icon] ikonnal, a [tooltip] felirattal.
   const LogAppBarIconButton({
@@ -33,7 +33,9 @@ class LogAppBarIconButton extends StatelessWidget {
       fixedSize: const Size.square(WebLayout.appBarControlHeight),
       minimumSize: Size.zero,
       padding: const EdgeInsets.all(6),
-      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+      tapTargetSize: WebLayout.isPhone(context)
+          ? MaterialTapTargetSize.padded
+          : MaterialTapTargetSize.shrinkWrap,
     ),
     onPressed: onPressed,
   );

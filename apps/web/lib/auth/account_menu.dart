@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foretack_ui/foretack_ui.dart';
+import 'package:foretack_web/app/app_bar_menu.dart';
 import 'package:foretack_web/app/web_snack_bar.dart';
 import 'package:foretack_web/auth/session_provider.dart';
 import 'package:foretack_web/auth/session_state.dart';
@@ -25,9 +26,6 @@ class AccountMenu extends ConsumerWidget {
   /// A név-menü; a fiókot a `sessionProvider`-ből olvassa.
   const AccountMenu({super.key});
 
-  /// A lenyíló panel szélessége (17f).
-  static const double menuWidth = 240;
-
   /// Ennél keskenyebb ablakban a név-gomb ikon.
   static const double compactBelowWidth = 960;
 
@@ -45,45 +43,19 @@ class AccountMenu extends ConsumerWidget {
     final scheme = Theme.of(context).colorScheme;
 
     return MenuAnchor(
-      alignmentOffset: const Offset(0, 4),
-      style: MenuStyle(
-        backgroundColor: WidgetStatePropertyAll(scheme.surfaceContainerHigh),
-        side: WidgetStatePropertyAll(BorderSide(color: scheme.outline)),
-        shape: const WidgetStatePropertyAll(RoundedRectangleBorder()),
-        elevation: const WidgetStatePropertyAll(0),
-        padding: const WidgetStatePropertyAll(EdgeInsets.zero),
-        minimumSize: const WidgetStatePropertyAll(Size(menuWidth, 0)),
-        maximumSize: const WidgetStatePropertyAll(
-          Size(menuWidth, double.infinity),
-        ),
-      ),
+      alignmentOffset: appBarMenuOffset(context),
+      style: appBarMenuStyle(scheme),
       menuChildren: [
         _AccountHeader(account: account),
         Divider(height: 1, thickness: 1, color: scheme.outlineVariant),
-        MenuItemButton(
-          leadingIcon: Icon(
-            Icons.logout,
-            size: 18,
-            color: scheme.onSurfaceVariant,
-          ),
-          style: MenuItemButton.styleFrom(
-            minimumSize: const Size(menuWidth, 48),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            foregroundColor: scheme.onSurface,
-            textStyle: supportTextStyle,
-          ),
+        AppBarMenuItem(
+          label: l10n.accountSignOut,
+          icon: Icons.logout,
           onPressed: () => unawaited(_signOut(context, ref)),
-          child: Text(l10n.accountSignOut),
         ),
       ],
       builder: (context, controller, _) {
-        void toggle() {
-          if (controller.isOpen) {
-            controller.close();
-          } else {
-            controller.open();
-          }
-        }
+        void toggle() => toggleAppBarMenu(controller);
 
         if (MediaQuery.sizeOf(context).width < compactBelowWidth) {
           return LogAppBarIconButton(
