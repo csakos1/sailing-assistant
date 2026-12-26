@@ -208,3 +208,21 @@ jóvá.
 - **A beírt jelszó megmarad,** ha az ablak átméretezve nézetet vált.
 - **Üres naplóban** a tulajdonos Feltöltése telefonon is a ⋮ menüben áll,
   nem külön gombként.
+
+## Addendum 2 — A T3 kódjának részletei (2026-12-26)
+
+A görgő fejléc, az évsáv és a lista a jóváhagyott kép szerint készült. A
+részletek javaslatok.
+
+- **Egy közös váz:** a napló és a Statisztika is a `WebHeaderBody`-t
+  használja. A széles nézetben a fejléc áll, telefonon a listával görög
+  (D5).
+- **A fejléc sávjai** görgetve is az ablak teljes szélességét kapják
+  (`WebScrollColumn.header`). Enélkül egy elfordított telefonon, ahol az
+  ablak szélesebb a 880 px-es oszlopnál, a hátterük nem érne a szélekig.
+- **Az évválasztó egy widget marad,** `isPhoneLayout` kapcsolóval. Az évek
+  viselkedése (sorrend, helyben növés, animáció) így nem válhat szét.
+- **Érintés (D11):** minden év és az „ÖSSZES" teljes, 48 px magas cellája
+  koppintható, nem csak a szám.
+- **Tördelés:** hat szezonnál az évek 440 px-en egy sorba férnek, 412 és
+  360 px-en kettőbe törnek. A következő szezonnal ez 440 px-en is előjön.
