@@ -2,7 +2,8 @@
 
 ## Státusz
 
-Elfogadva — 2026-12-26. Még nem implementálva.
+Elfogadva — 2026-12-26. Implementálás alatt a `feature/web-mobile` ágon,
+a „Szeletek" sorrendjében. Élesítve: még nem.
 
 A döntések egy része felhasználói döntés, más része Claude javaslata. A
 javaslatokat a pontok „(javaslat)" jelzéssel hordozzák.
@@ -55,6 +56,8 @@ szerkesztők elérhetők maradnak a mai elrendezésükkel; a telefonos
 változatukról a végén külön döntünk.
 
 ### D3 — A napló fejléce (felhasználói döntés)
+
+> **Módosította az Addendum 1 (H1):** a Statisztika gombja feliratos marad.
 
 - A cím, a Statisztika ikonja, a fiók ikonja, és a tulajdonosnak egy ⋮
   menü: Export, Új verseny, Feltöltés.
@@ -178,3 +181,30 @@ maradnak.
 - Az iPhone felső sávjának színét. Az iOS 26 a lap hátteréből veszi, ezért
   egy árnyalattal sötétebb a fejlécnél; valódi készüléken kell kipróbálni.
 - A kezdőképernyőről külön ablakban nyíló változatot (manifest).
+
+## Addendum 1 — A látványterv után (2026-12-26)
+
+A napló és a belépő oldal képét a felhasználó egy változtatással hagyta
+jóvá.
+
+### H1 — A Statisztika felirata marad (felhasználói döntés)
+
+- Telefonon is ikon és felirat, ahogy a csapat ma látja.
+- A fejléc sorrendje: cím, Statisztika, fiók ikonja, és a tulajdonosnak a
+  ⋮ menü.
+- Tulajdonosként egy 360 px széles ablakban is elfér, a cím levágása
+  nélkül; ezt valódi betűkkel futó teszt őrzi.
+
+### H2 — A T2 kódjának részletei (javaslat)
+
+- **A szabály neve `WebLayout.isPhone`.** Csak az ablak méretét nézi.
+- **A fejléc gombjai a `LogAppBarActions`-ben** vannak, mindkét nézeté. A
+  név-menü és a ⋮ menü közös dobozt és sort használ (`app_bar_menu.dart`);
+  telefonon a menü jobb széle a gombéhoz igazodik.
+- **Érintés (D11):** a gombok képe 36 px marad, a koppintható területük
+  telefonon 48.
+- **A QR a `CollapsedQrSignIn` mögött** van. Megnyitás után nincs
+  visszacsukó link.
+- **A beírt jelszó megmarad,** ha az ablak átméretezve nézetet vált.
+- **Üres naplóban** a tulajdonos Feltöltése telefonon is a ⋮ menüben áll,
+  nem külön gombként.
