@@ -1,18 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:foretack_web/api/archive_api_client.dart';
-import 'package:foretack_web/app/api_providers.dart';
-import 'package:foretack_web/app/foretack_web_app.dart';
 import 'package:foretack_web/polar/widgets/polar_table.dart';
 import 'package:foretack_web/race_detail/race_detail_screen.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:race_archive_api/race_archive_api.dart';
 
 import '../polar/polar_fixtures.dart';
+import '../support/open_season_stats.dart';
 import '../support/sample_summaries.dart';
-import '../support/signed_in_session.dart';
 
 // A Statisztika-kepernyo polar-szakaszai a teljes appon at (ADR 0049
 // Addendum 5): a MockClient utvonalankent valaszol, a polar-vegpontok
@@ -35,48 +29,11 @@ void main() {
     timeWeighted: samplePolarStats(avgPct: 67.5),
   );
 
-  Future<void> openStatistics(
-    WidgetTester tester, {
-    required Future<http.Response> Function() season,
-    Future<http.Response> Function() seasons = polarUnavailableResponse,
-    double width = 1280,
-  }) async {
-    // A ListView lustan epit: a 06 szakasz a lap aljan van.
-    tester.view
-      ..physicalSize = Size(width, 5000)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          signedInSession(),
-          archiveApiClientProvider.overrideWithValue(
-            ArchiveApiClient(
-              MockClient((request) {
-                final path = request.url.path;
-                if (path == racesPath) {
-                  return polarJson(encodeRaceSummaries(summaries));
-                }
-                if (path == polarSeasonsPath) return seasons();
-                if (path == polarSeasonPath(2026)) return season();
-                return polarUnavailableResponse();
-              }),
-              baseUri: Uri.parse('http://localhost/'),
-            ),
-          ),
-        ],
-        child: const ForetackWebApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Statisztika'));
-    await tester.pumpAndSettle();
-  }
-
   testWidgets('shows the season table with its totals', (tester) async {
     // ACT
-    await openStatistics(
+    await openSeasonStats(
       tester,
+      races: summaries,
       season: () => polarJson(encodeSeasonPolarTable(table)),
     );
 
@@ -108,8 +65,9 @@ void main() {
     );
 
     // ACT
-    await openStatistics(
+    await openSeasonStats(
       tester,
+      races: summaries,
       season: () => polarJson(encodeSeasonPolarTable(stale)),
     );
 
@@ -126,10 +84,11 @@ void main() {
     tester,
   ) async {
     // ACT
-    await openStatistics(
+    await openSeasonStats(
       tester,
+      races: summaries,
       season: () => polarJson(encodeSeasonPolarTable(table)),
-      width: 800,
+      window: const Size(800, 5000),
     );
 
     // ASSERT
@@ -142,7 +101,7 @@ void main() {
     tester,
   ) async {
     // ACT
-    await openStatistics(tester, season: polarUnavailableResponse);
+    await openSeasonStats(tester, races: summaries);
 
     // ASSERT
     expect(find.text('POLÁR-TELJESÍTMÉNY'), findsOneWidget);
@@ -159,8 +118,9 @@ void main() {
   testWidgets('retries a failed load', (tester) async {
     // ARRANGE: az elso keres elbukik, a masodik sikerul
     var calls = 0;
-    await openStatistics(
+    await openSeasonStats(
       tester,
+      races: summaries,
       season: () {
         calls++;
         return calls == 1
@@ -180,8 +140,9 @@ void main() {
 
   testWidgets('opens the race detail from a row', (tester) async {
     // ARRANGE
-    await openStatistics(
+    await openSeasonStats(
       tester,
+      races: summaries,
       season: () => polarJson(encodeSeasonPolarTable(table)),
     );
 
@@ -208,8 +169,9 @@ void main() {
         timeWeighted: samplePolarStats(avgPct: 67.5),
       ),
     ];
-    await openStatistics(
+    await openSeasonStats(
       tester,
+      races: summaries,
       season: () => polarJson(encodeSeasonPolarTable(table)),
       seasons: () => polarJson(encodeSeasonPolarSummaries(seasons)),
     );
@@ -246,8 +208,9 @@ void main() {
     tester,
   ) async {
     // ACT
-    await openStatistics(
+    await openSeasonStats(
       tester,
+      races: summaries,
       season: () => polarJson(
         encodeSeasonPolarTable(
           const SeasonPolarTable(year: 2026, rows: [], rankedCount: 0),

@@ -52,6 +52,7 @@ class SeasonOverviewSection extends StatelessWidget {
                   value: formatPercent(placings.podiumRaceCount, raceCount),
                   label: l10n.statsPodiumRateCaps,
                   color: scheme.primary,
+                  isWidest: true,
                 ),
                 divider,
                 _BigNumber(
@@ -82,6 +83,7 @@ class _BigNumber extends StatelessWidget {
     required this.label,
     this.color,
     this.isLeading = false,
+    this.isWidest = false,
   });
 
   final String value;
@@ -91,12 +93,22 @@ class _BigNumber extends StatelessWidget {
   // Az első szám a szakaszcímmel egy vonalban áll, betét nélkül.
   final bool isLeading;
 
+  // Az arány telefonon szélesebb cellát kap: 360 px-en a „100%" egyforma
+  // cellában nem férne el (ADR 0061 D9).
+  final bool isWidest;
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final isPhone = WebLayout.isPhone(context);
+    final inset = isPhone ? 16.0 : 20.0;
     return Expanded(
+      flex: isPhone && isWidest ? 6 : 5,
       child: Padding(
-        padding: EdgeInsets.only(left: isLeading ? 0 : 20, right: 20),
+        padding: EdgeInsets.only(
+          left: isLeading ? 0 : inset,
+          right: isPhone ? 0 : inset,
+        ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -107,10 +119,13 @@ class _BigNumber extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 10),
-            Text(
-              label,
-              style: sectionLabelStyle.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+            Padding(
+              padding: EdgeInsets.only(right: isPhone ? 8 : 0),
+              child: Text(
+                label,
+                style: sectionLabelStyle.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
               ),
             ),
           ],

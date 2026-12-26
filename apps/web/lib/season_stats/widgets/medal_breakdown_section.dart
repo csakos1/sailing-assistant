@@ -122,12 +122,13 @@ class _MedalRow extends StatelessWidget {
     final tones = theme.extension<TextTones>()!;
     final color = medalColorOf(theme.extension<MedalColors>()!, medal);
     final ofStarts = WebLocalizations.of(context)!.statsOfStarts(raceCount);
+    final isPhone = WebLayout.isPhone(context);
     return SizedBox(
       height: 44,
       child: Row(
         children: [
           SizedBox(
-            width: 110,
+            width: isPhone ? 80 : 110,
             child: Text(
               label,
               style: sectionLabelStyle.copyWith(color: scheme.onSurfaceVariant),
@@ -163,12 +164,15 @@ class _MedalRow extends StatelessWidget {
               text: formatPercent(count, raceCount),
               style: numeralMicroStyle.copyWith(color: scheme.onSurface),
               children: [
-                TextSpan(
-                  text: ' $ofStarts',
-                  style: supportTextStyle.copyWith(
-                    color: scheme.onSurfaceVariant,
+                // Telefonon a versenyszám a fenti csíkban áll, a hely a
+                // vitorláké (ADR 0061 D9).
+                if (!isPhone)
+                  TextSpan(
+                    text: ' $ofStarts',
+                    style: supportTextStyle.copyWith(
+                      color: scheme.onSurfaceVariant,
+                    ),
                   ),
-                ),
               ],
             ),
           ),
