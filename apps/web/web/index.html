@@ -10,7 +10,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="description" content="Foretack versenyarchívum">
   <meta name="robots" content="noindex, nofollow">
+  <!-- A böngésző címsávja a fejléc színén; az iOS 26 Safarija nem nézi. -->
+  <meta name="theme-color" content="#111823">
   <title>Foretack archívum</title>
+  <!--
+    Az ikonok a tools/web_icons/build_web_icons.py kimenetei (ADR 0047
+    Addendum 6). Az ICO-nál álló méret nélkül a Chrome az SVG helyett az
+    ICO-t rajzolná ki.
+  -->
+  <link rel="icon" href="favicon.ico" sizes="48x48">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <style>
     /* A betöltésig a Flutter-téma háttere, hogy ne villanjon fehér. */
     html, body { margin: 0; background: #0B0F14; }
