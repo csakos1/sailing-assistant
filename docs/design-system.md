@@ -198,6 +198,10 @@ türkiz víz horizontsávokkal. Három szín, átmenet és kontúr nélkül:
 - **Miért vektor:** az Android 12+ indítóképernyő nagyban mutatja az
   ikont, és ott a 432 px-es bitmap elmosódna. Ezért került ki a
   `flutter_launcher_icons`; a rétegeket nem eszköz generálja.
+- **Web:** ugyanez a rajz lekerekített sarokkal az archívum ikonja a
+  böngészőfülön (ADR 0047 Addendum 6). A fájlokat a
+  `tools/web_icons/build_web_icons.py` állítja elő az `apps/web/web/`
+  mappába; ha a forrás változik, újra kell futtatni.
 - **Monokróm réteg nincs** (felhasználói döntés, 2026-11-10). Témázott
   ikont Android 16 QPR2-től a rendszer maga állít elő.
 - **Régi (API < 26) ikon:** a `mipmap-*/ic_launcher.png` a rács középső
