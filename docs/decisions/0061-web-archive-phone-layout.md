@@ -1,0 +1,180 @@
+# ADR 0061 — Az archívum telefonos böngészőben
+
+## Státusz
+
+Elfogadva — 2026-12-26. Még nem implementálva.
+
+A döntések egy része felhasználói döntés, más része Claude javaslata. A
+javaslatokat a pontok „(javaslat)" jelzéssel hordozzák.
+
+## Kontextus
+
+A csapat a közös jelszóval (ADR 0060) főleg telefonról nézi az archívumot.
+A web eddig asztali böngészőre készült: a legkisebb támogatott ablak 800
+px volt (ADR 0049 Addendum 5 W3).
+
+Verifikált tények egy 440 px széles iPhone-ról (2026-12-25, tulajdonosként)
+és a kódból:
+
+1. **Napló, fejléc:** a feliratos gombok kilógnak. A cím eltűnik, a
+   Feltöltés levágódik, a fiókmenü pedig nem érhető el, így kijelentkezni
+   sem lehet.
+2. **Napló, a lista fölött** 248 px nem görög el, az évkönyv gombjával kb.
+   310. Ez a látható terület több mint harmada.
+3. **Évsáv:** az évek több sorba törnek; az „ÖSSZES" a második sorba
+   csúszik, előtte egy árva elválasztóval.
+4. **Táblázat nézet:** a rögzített Dátum + Verseny blokk 341 px, a többi
+   oszlopnak kb. 60 marad.
+5. **Részletező:** a polár nagy számai, az ötcellás polár-csík és a
+   négycellás idő-csík egymásra ír vagy levágódik.
+6. **Statisztika:** a polár-táblázatban a versenyek neve nulla széles,
+   vagyis nem látszik; az uralkodó szélirány levágódik. Az éremtábla fix
+   oszlopai kb. 530 px-t kérnek.
+7. **Belépő oldal:** a QR van felül, pedig a telefon a saját képernyőjét
+   nem tudja beolvasni.
+8. **Fekve** egy telefon 800–960 px széles, de csak 350–440 magas: a
+   széles nézet elfér, a nem görgő fejléc viszont alig hagy helyet a
+   listának.
+
+## Döntések
+
+### D1 — Mikor telefonos a nézet
+
+- **600 px-nél keskenyebb ablakban** (felhasználói döntés).
+- **Vagy 500 px-nél alacsonyabb ablakban** (javaslat): így egy elfordított
+  telefon ugyanazt a nézetet mutatja (8. tény). Egy ilyen alacsony asztali
+  ablak ritka, és ott is használható marad.
+- Az ablak mérete dönt, nem az eszköz fajtája. A szabály egy helyen él, a
+  `WebLayout`-ban; a képernyők csak azt kérdezik.
+- A széles nézet nem változik. 600 és 800 px között is az érvényes.
+
+### D2 — Először az olvasó nézetek (felhasználói döntés)
+
+A belépő oldal, a napló, a részletező, a térkép és a statisztika. A
+szerkesztők elérhetők maradnak a mai elrendezésükkel; a telefonos
+változatukról a végén külön döntünk.
+
+### D3 — A napló fejléce (felhasználói döntés)
+
+- A cím, a Statisztika ikonja, a fiók ikonja, és a tulajdonosnak egy ⋮
+  menü: Export, Új verseny, Feltöltés.
+- A csapatnál nincs ⋮ menü.
+
+### D4 — Telefonon csak lista van (felhasználói döntés)
+
+- A táblázat és a nézetváltó nem látszik.
+- A választott nézet megmarad: ha az ablak újra széles, a táblázat
+  visszajön (javaslat).
+
+### D5 — A fejléc elgörög (felhasználói döntés)
+
+A naplón és a Statisztikán csak az AppBar marad fent. Az évkönyv gombja,
+az évsáv és a stat-csík a tartalommal együtt görög.
+
+### D6 — Az évsáv (javaslat)
+
+- Az évek sorrendje és a helyben megnövő kiválasztott év marad (ADR 0048
+  Addendum 7 N1). Ha nem férnek el egymás mellett, több sorba törnek.
+- Az „ÖSSZES" a versenyszám sorában, a jobb szélen áll. Így nem csúszik
+  egyedül új sorba, és az elválasztó sem kell.
+
+### D7 — A belépő oldal (felhasználói döntés; a részletek javaslat)
+
+- Felül a jelszómező, a felirata „JELSZÓ" (a „VAGY" itt félrevezetne).
+- Alatta egy link, „Belépés QR-kóddal". Megnyomva a QR ugyanott
+  megjelenik, a mai állapotaival.
+- Amíg a QR rejtve van, a web nem nyit belépési kérést a szerveren.
+- A mező továbbra sem kér magától fókuszt: a billentyűzet eltakarná a lap
+  felét, mielőtt bárki elolvasná.
+
+### D8 — A részletező (felhasználói döntés; a részletek javaslat)
+
+- **Polár:** a szezonbeli rang külön sorban, alatta az átlag és a medián
+  egymás mellett.
+- **Csíkok:** egy sorban legfeljebb három cella. Az ötcellás polár-csík
+  két sorba kerül (három, majd két cella), a YS-szám és a hivatalos idők
+  2 × 2 elrendezésbe.
+- **Térkép:** az ablak magasságának fele, legalább 240 és legfeljebb 560
+  px. Továbbra is gesztus nélküli kártya, koppintásra teljes képernyős.
+
+### D9 — A Statisztika (felhasználói döntés; a részletek javaslat)
+
+- **Éremtábla:** évenként két sor. Felül az év, az indulások és a dobogós
+  versenyek az arányukkal, alul az osztály- és az abszolút érmek. A termés
+  vitorlái elmaradnak: ugyanazt mutatják, mint az érmek számai.
+- **Az évad nagy számai** kisebb betétet kapnak; 360 px-en a „100%" is
+  elfér.
+- **Osztályban, Abszolút:** a százalék mellől az „a N indulásból" elmarad,
+  a versenyszám a csíkban áll.
+- **A pálya mutatói** két oszlopban állnak, nem háromban.
+
+### D10 — A polár-táblázat (felhasználói döntés)
+
+- Soronként két sor: felül a rang és a verseny neve, alul az átlag, a
+  medián és a „90% felett".
+- A többi mutató egy koppintásra van, a verseny részletezőjén.
+- Az évenkénti táblázat ugyanez, a rang és a név helyén az évszám és a
+  versenyszám.
+- Vízszintes görgetés nincs.
+
+### D11 — Érintés (javaslat)
+
+Telefonos nézetben minden koppintható elem legalább 48 px magas: a
+fejléc ikonjai, az évek, a menüsorok.
+
+### D12 — Tesztek (javaslat)
+
+- **Méretek:** 360 × 740, 412 × 915, 440 × 956 és fekve 915 × 412. A
+  túlcsordulás a widget-tesztben magától hiba.
+- **Valódi betűk:** a tesztkörnyezet betűje minden jelet 1 em szélesre
+  rajzol (ADR 0048 Addendum 8 Q5), ezért ezek a tesztek az app betűit
+  töltik be a `FontManifest.json`-ból.
+- A széles nézet meglévő tesztjei változatlanul zöldek.
+
+### D13 — Minden UI-szelet előtt kép (felhasználói döntés)
+
+A kép az app betűivel és színeivel készül; a kód csak a jóváhagyása után.
+Ha a kép egy fenti részletet módosít, azt ez az ADR rögzíti, addendumban.
+
+## Mit ír felül
+
+Mindegyiket csak a telefonos nézetben; a széles nézetben érvényben
+maradnak.
+
+- **ADR 0049 Addendum 5 W3:** a 800 px-es legkisebb ablak és a „mobil
+  nézet nincs".
+- **ADR 0047 Addendum 4 E4** és az `ARCHITECTURE.md` 20.4: a térkép fix
+  560 px-es magassága.
+- **ADR 0048 Addendum 5 L1:** a stat-csík rögzített helye.
+- **ADR 0048 Addendum 8 Q2–Q4:** a nézetváltó és a feliratos gombok.
+- **ADR 0049 Addendum 2 R3** (az éremtábla oszlopai) és **Addendum 5** (a
+  polár-táblázat rácsa).
+- **ADR 0060 D6:** a QR felül, alatta a jelszó.
+
+## Szeletek
+
+| # | Commit-scope | Tartalom |
+|---|---|---|
+| T1 | `docs(adr)` | ez az ADR, az `ARCHITECTURE.md` és a `PLAN.md` szinkronja |
+| T2 | `feat(web)` | a határ, a belépő oldal, a napló fejléce, a betűk a tesztekben |
+| T3 | `feat(web)` | a görgő fejléc, az évsáv, a lista |
+| T4 | `feat(web)` | a részletező és a térkép |
+| T5 | `feat(web)` | a Statisztika: évad, éremtábla, pálya |
+| T6 | `feat(web)` | a polár-táblázat |
+| T7 | — | (ha kell) a szerkesztők, külön döntéssel |
+
+## Következmények
+
+- A képernyőknek két elrendezésük lesz; egy új elemnél mindkettőt nézni
+  kell.
+- Az évek P90, P99, „legjobb 5 mp" és „100% felett" értéke telefonon nem
+  látszik; ehhez széles ablak kell.
+- A `foretack_ui` közös widgetjei közül csak az évsáv változik, azt a
+  telefonos app nem használja.
+
+## Amit ez az ADR NEM dönt el
+
+- A szerkesztők telefonos elrendezését (T7).
+- Az iPhone felső sávjának színét. Az iOS 26 a lap hátteréből veszi, ezért
+  egy árnyalattal sötétebb a fejlécnél; valódi készüléken kell kipróbálni.
+- A kezdőképernyőről külön ablakban nyíló változatot (manifest).

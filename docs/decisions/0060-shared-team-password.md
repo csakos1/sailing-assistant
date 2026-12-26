@@ -88,6 +88,9 @@ Verifikált tények:
 
 ### D6 — A belépő oldal (felhasználói döntés)
 
+> **Telefonos nézetben felülírta az ADR 0061 D7** (2026-12-26): ott a
+> jelszómező áll felül, a QR egy link mögött.
+
 - A QR-kód és alatta a jelszómező egy oldalon, külön gomb vagy lapváltás
   nélkül. A mező felirata „VAGY JELSZÓVAL"; a helyreállító kódot is
   fogadja, de ezt nem írja ki, mert csak az `owner`-nek szól.

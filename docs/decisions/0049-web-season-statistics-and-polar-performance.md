@@ -786,6 +786,9 @@ szereplő részleteket rögzíti. Mind javaslat.
 
 ### W3 — Keskeny ablak
 
+> **Részben felülírta az ADR 0061** (2026-12-26): 600 px alatt telefonos
+> nézet van. Az alábbi a széles nézetre érvényes.
+
 - 820 px-es tartalom-szélesség alatt a 16d-4 rácsa: a dátum a név alá
   kerül a menetidő elé, a számoszlopok és a mini sáv szűkülnek.
 - A legkisebb támogatott ablak a 16d-4 800 px-e (asztali böngésző, ADR

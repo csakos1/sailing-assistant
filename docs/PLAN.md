@@ -126,7 +126,7 @@ közvetlenül nem pusholunk rá.
 = ismert minta ismétlése · *közepes* = új tervezési döntés vagy új API · *magas*
 = új domain-alrendszer, vagy sok ismeretlen. A becslések nem mérések.
 
-**ADR-számok:** a következő szabad szám a **0059**; a **0043** a rajt-időzítőnek
+**ADR-számok:** a következő szabad szám a **0062**; a **0043** a rajt-időzítőnek
 van fenntartva. A blokkok új ADR-jei sorban kapják a számot, amikor elkészülnek.
 
 ---
@@ -603,3 +603,4 @@ git log --oneline -10
 | 2026-10-15 | P.8: a Blokk P lezárva, kiadás `0.4.0+4`-gyel (szerver és legénységi APK a merge után a `main`-ről). A `build_phone_apk.sh` a build előtt ellenőrzi a debug-kulcs ujjlenyomatát és helyét (ADR 0053 „A kulcs helye a buildben”). |
 | 2026-10-30 | A kiadás után: a web polár-statisztikája a 2 kn alatti mintát kihagyja (a legjobb 5 mp 270–460% volt egy elhaló szélben; ADR 0058 „Pontosítás a kiadás után”). Csak szerver-kiadás. |
 | 2026-10-30 | A max. szél a mérésekből és a környezetéhez képest képtelen kiugrások nélkül számol (55 és 36 kn-os műszer-zaj szélcsendben; ADR 0048 Addendum 9). Új CLI a `race_stats` újraszámolására. |
+| 2026-12-26 | A webes archívum telefonos nézetet kap, mert a csapat főleg telefonról nézi (ADR 0061, hat szelet). Közben a weben elkészült az évkönyv (ADR 0059) és a csapat közös jelszava (ADR 0060). |
