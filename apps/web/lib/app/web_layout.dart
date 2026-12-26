@@ -37,8 +37,23 @@ abstract final class WebLayout {
   /// A hosszú szöveg (összefoglaló, űrlap) legnagyobb szélessége.
   static const double textMaxWidth = 640;
 
-  /// A részletező térkép-kártyájának magassága (E4: 880×560).
+  /// A részletező térkép-kártyájának magassága a széles nézetben (E4:
+  /// 880×560), telefonon a legnagyobb magassága.
   static const double mapHeight = 560;
+
+  /// A térkép-kártya legkisebb magassága telefonon (ADR 0061 D8): egy
+  /// elfordított telefonon az ablak fele már túl alacsony volna.
+  static const double phoneMapMinHeight = 240;
+
+  /// A részletező térkép-kártyájának magassága az ablakban. Telefonon az
+  /// ablak fele, hogy a kártya mellett görgetni is maradjon hely (ADR 0061
+  /// D8).
+  static double mapHeightOf(BuildContext context) => isPhone(context)
+      ? (MediaQuery.sizeOf(context).height / 2).clamp(
+          phoneMapMinHeight,
+          mapHeight,
+        )
+      : mapHeight;
 
   /// A `ForetackDialog` szélessége a weben (ADR 0047 E6, Addendum 1 G5).
   static const double dialogWidth = 480;

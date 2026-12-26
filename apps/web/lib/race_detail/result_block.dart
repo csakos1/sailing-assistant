@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:foretack_ui/foretack_ui.dart';
+import 'package:foretack_web/app/stats_strip_rows.dart';
 import 'package:foretack_web/app/web_layout.dart';
 import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:foretack_web/race_detail/detail_formatters.dart';
@@ -61,7 +62,9 @@ class ResultBlock extends StatelessWidget {
             ),
           ),
         if (placings.isNotEmpty) RaceLogStatsStrip(cells: placings),
-        if (data.isNotEmpty) RaceLogStatsStrip(cells: data),
+        // Négy másodperces idő nem fér el egymás mellett telefonon (ADR
+        // 0061 D8).
+        if (data.isNotEmpty) StatsStripRows(cells: data, phoneCellsPerRow: 2),
         if (prize != null) ...[
           DetailSectionLabel(text: l10n.detailPrizeCaps),
           Padding(

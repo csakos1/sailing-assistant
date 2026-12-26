@@ -1,20 +1,12 @@
-import 'dart:convert';
-
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foretack_ui/foretack_ui.dart';
-import 'package:foretack_web/api/archive_api_client.dart';
-import 'package:foretack_web/app/api_providers.dart';
-import 'package:foretack_web/app/foretack_web_app.dart';
-import 'package:http/http.dart' as http;
-import 'package:http/testing.dart';
 import 'package:race_archive_api/race_archive_api.dart';
 
 import '../polar/polar_fixtures.dart';
+import '../support/open_race_detail.dart';
 import '../support/sample_summaries.dart';
-import '../support/signed_in_session.dart';
 
 // A naplobol nyitott reszletezo a teljes appon at, MockClient-tel. A
 // telemetrias verseny trackje szandekosan ures: igy a TrackMap nem kezd
@@ -54,50 +46,6 @@ void main() {
     );
   }
 
-  Future<http.Response> json(Object? body, {int status = 200}) async =>
-      http.Response.bytes(
-        utf8.encode(jsonEncode(body)),
-        status,
-        headers: {'content-type': 'application/json; charset=utf-8'},
-      );
-
-  Future<void> openDetail(
-    WidgetTester tester, {
-    required RaceSummary listed,
-    required Future<http.Response> Function() detail,
-    Future<http.Response> Function() polar = polarUnavailableResponse,
-  }) async {
-    // A ListView lustan epit: a 800x600-as alap nezetben a 560 magas
-    // terkep-kartya alatti blokkok (bojak, osszefoglalo) meg sem epulnek.
-    tester.view
-      ..physicalSize = const Size(1280, 3000)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          signedInSession(),
-          archiveApiClientProvider.overrideWithValue(
-            ArchiveApiClient(
-              MockClient((request) {
-                final path = request.url.path;
-                if (path == racesPath) {
-                  return json(encodeRaceSummaries([listed]));
-                }
-                return path == racePolarPath(listed.id) ? polar() : detail();
-              }),
-              baseUri: Uri.parse('http://localhost/'),
-            ),
-          ),
-        ],
-        child: const ForetackWebApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.byType(RaceLogRow));
-    await tester.pumpAndSettle();
-  }
-
   testWidgets('shows a telemetry race with strips, result and marks', (
     tester,
   ) async {
@@ -113,10 +61,10 @@ void main() {
     );
 
     // ACT
-    await openDetail(
+    await openRaceDetail(
       tester,
       listed: detail.summary,
-      detail: () => json(encodeRaceDetail(detail)),
+      detail: () => polarJson(encodeRaceDetail(detail)),
     );
 
     // ASSERT
@@ -158,10 +106,10 @@ void main() {
     );
 
     // ACT
-    await openDetail(
+    await openRaceDetail(
       tester,
       listed: detail.summary,
-      detail: () => json(encodeRaceDetail(detail)),
+      detail: () => polarJson(encodeRaceDetail(detail)),
     );
 
     // ASSERT
@@ -176,10 +124,10 @@ void main() {
     final detail = RaceDetail(summary: summary);
 
     // ACT
-    await openDetail(
+    await openRaceDetail(
       tester,
       listed: summary,
-      detail: () => json(encodeRaceDetail(detail)),
+      detail: () => polarJson(encodeRaceDetail(detail)),
     );
 
     // ASSERT
@@ -216,10 +164,10 @@ void main() {
     final detail = RaceDetail(summary: summary, legacyTrack: const []);
 
     // ACT
-    await openDetail(
+    await openRaceDetail(
       tester,
       listed: summary,
-      detail: () => json(encodeRaceDetail(detail)),
+      detail: () => polarJson(encodeRaceDetail(detail)),
     );
 
     // ASSERT
@@ -233,10 +181,10 @@ void main() {
   ) async {
     // ARRANGE
     final summary = trackedManualSummary();
-    await openDetail(
+    await openRaceDetail(
       tester,
       listed: summary,
-      detail: () => json(encodeRaceDetail(RaceDetail(summary: summary))),
+      detail: () => polarJson(encodeRaceDetail(RaceDetail(summary: summary))),
     );
 
     // ACT
@@ -257,10 +205,11 @@ void main() {
     final summary = manualSummary('m1', date: '2025-08-23');
 
     // ACT
-    await openDetail(
+    await openRaceDetail(
       tester,
       listed: summary,
-      detail: () => json(encodeApiError(const RaceNotFound('m1')), status: 404),
+      detail: () =>
+          polarJson(encodeApiError(const RaceNotFound('m1')), status: 404),
     );
 
     // ASSERT
@@ -271,10 +220,10 @@ void main() {
   testWidgets('goes back to the log', (tester) async {
     // ARRANGE
     final summary = manualSummary('m1', date: '2025-08-23');
-    await openDetail(
+    await openRaceDetail(
       tester,
       listed: summary,
-      detail: () => json(encodeRaceDetail(RaceDetail(summary: summary))),
+      detail: () => polarJson(encodeRaceDetail(RaceDetail(summary: summary))),
     );
 
     // ACT
@@ -289,11 +238,11 @@ void main() {
     final detail = telemetryDetail();
 
     Future<void> openWithPolar(WidgetTester tester, RacePolarRow row) =>
-        openDetail(
+        openRaceDetail(
           tester,
           listed: detail.summary,
-          detail: () => json(encodeRaceDetail(detail)),
-          polar: () => json(
+          detail: () => polarJson(encodeRaceDetail(detail)),
+          polar: () => polarJson(
             encodeRacePolarDetail(
               RacePolarDetail(row: row, rankedCount: 15),
             ),
@@ -379,10 +328,10 @@ void main() {
       tester,
     ) async {
       // ACT
-      await openDetail(
+      await openRaceDetail(
         tester,
         listed: detail.summary,
-        detail: () => json(encodeRaceDetail(detail)),
+        detail: () => polarJson(encodeRaceDetail(detail)),
       );
 
       // ASSERT

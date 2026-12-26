@@ -299,7 +299,7 @@ class _TrackMapCard extends StatelessWidget {
       points: points,
       marks: marks,
       emptyLabel: l10n.detailTrackEmpty,
-      height: WebLayout.mapHeight,
+      height: WebLayout.mapHeightOf(context),
     );
 
     return Padding(

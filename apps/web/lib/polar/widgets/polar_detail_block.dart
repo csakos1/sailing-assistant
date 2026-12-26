@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foretack_ui/foretack_ui.dart';
+import 'package:foretack_web/app/stats_strip_rows.dart';
 import 'package:foretack_web/app/web_layout.dart';
 import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:foretack_web/polar/polar_formatters.dart';
@@ -12,9 +13,10 @@ import 'package:race_archive_api/race_archive_api.dart';
 ///
 /// Fejléc a jobb oldali halk slottal („≈ KÖZELÍTŐ" vagy „KEVÉS ADAT"),
 /// alatta a rang, az átlag és a medián nagy cellái, majd a többi mutató
-/// a stat-csíkban. A szél nem ismétlődik: a szél-csík egy sorral feljebb
-/// áll. Betöltés alatt, hibánál, polár-forrás nélküli versenyen és nem
-/// elérhető polárnál a blokk elmarad.
+/// a stat-csíkban. Telefonon a rang külön sorban áll, a csík pedig két
+/// sorba törik (ADR 0061 D8). A szél nem ismétlődik: a szél-csík egy
+/// sorral feljebb áll. Betöltés alatt, hibánál, polár-forrás nélküli
+/// versenyen és nem elérhető polárnál a blokk elmarad.
 ///
 /// A `WebLocalizations.of(context)!` és a `TextTones` biztonságos: a
 /// `MaterialApp` és a `foretackTheme` regisztrálja őket.
@@ -46,35 +48,37 @@ class _PolarDetailContent extends StatelessWidget {
     final isFewData =
         stats == null && row.cacheState != PolarCacheState.missing;
     final rank = row.rank;
+    final rankCell = (
+      label: l10n.polarDetailRankCaps,
+      tooltip: l10n.polarRankTooltip,
+      value: rank == null ? null : '$rank.',
+      suffix: l10n.polarDetailRankOf(detail.rankedCount),
+    );
+    final averageCell = (
+      label: l10n.polarColumnAverageCaps,
+      tooltip: null,
+      value: _pct(stats?.avgPct),
+      suffix: _percentUnit,
+    );
+    final medianCell = (
+      label: l10n.polarColumnMedianCaps,
+      tooltip: null,
+      value: _pct(stats?.medianPct),
+      suffix: _percentUnit,
+    );
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         _Header(isFewData: isFewData, isApproximate: row.isApproximate),
         if (row.cacheState != PolarCacheState.fresh)
           PolarQuietNote(text: l10n.polarStale),
-        _HeadlineRow(
-          cells: [
-            (
-              label: l10n.polarDetailRankCaps,
-              tooltip: l10n.polarRankTooltip,
-              value: rank == null ? null : '$rank.',
-              suffix: l10n.polarDetailRankOf(detail.rankedCount),
-            ),
-            (
-              label: l10n.polarColumnAverageCaps,
-              tooltip: null,
-              value: _pct(stats?.avgPct),
-              suffix: _percentUnit,
-            ),
-            (
-              label: l10n.polarColumnMedianCaps,
-              tooltip: null,
-              value: _pct(stats?.medianPct),
-              suffix: _percentUnit,
-            ),
-          ],
-        ),
-        RaceLogStatsStrip(
+        if (WebLayout.isPhone(context)) ...[
+          _HeadlineRow(cells: [rankCell]),
+          _HeadlineRow(cells: [averageCell, medianCell]),
+        ] else
+          _HeadlineRow(cells: [rankCell, averageCell, medianCell]),
+        StatsStripRows(
+          phoneCellsPerRow: 3,
           cells: [
             _cell(l10n.polarColumnP90Caps, _pct(stats?.p90Pct)),
             _cell(l10n.polarColumnP99Caps, _pct(stats?.p99Pct)),
@@ -154,7 +158,7 @@ typedef _HeadlineCell = ({
   String suffix,
 });
 
-/// A blokk felső sora: három egyforma, balra zárt cella numeralMedium
+/// Egy sor a blokk tetején: egyforma, balra zárt cellák numeralMedium
 /// számmal és halk toldalékkal (16c „Felső sor").
 class _HeadlineRow extends StatelessWidget {
   const _HeadlineRow({required this.cells});
@@ -197,6 +201,10 @@ class _HeadlineRow extends StatelessWidget {
 class _HeadlineCellView extends StatelessWidget {
   const _HeadlineCellView({required this.cell});
 
+  // Egy 360 px széles telefonon a „103,1 %" 155 px, a cella 180. A tartalom
+  // balra zárt, ezért a jobb betét csak a túlcsordulást okozná.
+  static const double _phoneRightInset = 4;
+
   final _HeadlineCell cell;
 
   @override
@@ -210,10 +218,10 @@ class _HeadlineCellView extends StatelessWidget {
       style: sectionLabelStyle.copyWith(color: low),
     );
     return Padding(
-      padding: const EdgeInsets.fromLTRB(
+      padding: EdgeInsets.fromLTRB(
         WebLayout.columnInset,
         20,
-        WebLayout.columnInset,
+        WebLayout.isPhone(context) ? _phoneRightInset : WebLayout.columnInset,
         22,
       ),
       child: Column(
