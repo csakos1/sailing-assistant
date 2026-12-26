@@ -5,6 +5,7 @@ import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:foretack_web/season_stats/medal.dart';
 import 'package:foretack_web/season_stats/placing_tally.dart';
 import 'package:foretack_web/season_stats/season_formatters.dart';
+import 'package:foretack_web/season_stats/season_placings.dart';
 import 'package:foretack_web/season_stats/season_stats.dart';
 import 'package:foretack_web/season_stats/season_totals.dart';
 import 'package:foretack_web/season_stats/widgets/sail_mark.dart';
@@ -20,7 +21,8 @@ const double _groupGap = 12;
 /// Az ÉREMTÁBLA ÉVENKÉNT szakasz törzse „Összes év" nézetben (ADR 0049
 /// Addendum 2 R3, R5).
 ///
-/// Egy évsorra kattintva az [onYearSelected] arra az évre vált.
+/// Egy évsorra kattintva az [onYearSelected] arra az évre vált. Telefonon
+/// egy év két sor, és az év termése elmarad (ADR 0061 D9).
 ///
 /// A `WebLocalizations.of(context)!` biztonságos: a `MaterialApp`
 /// regisztrálja a delegátorokat.
@@ -104,16 +106,30 @@ class _HeaderRow extends StatelessWidget {
           WebLayout.columnInset,
           10,
         ),
-        child: Row(
-          children: [
-            cell(l10n.statsColumnYearCaps, _yearWidth),
-            cell(l10n.statsColumnStartsCaps, _startsWidth),
-            cell(l10n.statsColumnPodiumCaps, _podiumWidth),
-            cell(l10n.statsClassCaps, _medalWidth * 3 + _groupGap),
-            cell(l10n.statsOverallCaps, _medalWidth * 3 + _groupGap),
-            Expanded(child: Text(l10n.statsColumnHarvestCaps, style: style)),
-          ],
-        ),
+        child: WebLayout.isPhone(context)
+            ? _PhoneGrid(
+                topLeft: Text(l10n.statsColumnYearCaps, style: style),
+                topRight: Row(
+                  children: [
+                    cell(l10n.statsColumnStartsCaps, _startsWidth),
+                    Text(l10n.statsColumnPodiumCaps, style: style),
+                  ],
+                ),
+                bottomLeft: Text(l10n.statsClassCaps, style: style),
+                bottomRight: Text(l10n.statsOverallCaps, style: style),
+              )
+            : Row(
+                children: [
+                  cell(l10n.statsColumnYearCaps, _yearWidth),
+                  cell(l10n.statsColumnStartsCaps, _startsWidth),
+                  cell(l10n.statsColumnPodiumCaps, _podiumWidth),
+                  cell(l10n.statsClassCaps, _medalWidth * 3 + _groupGap),
+                  cell(l10n.statsOverallCaps, _medalWidth * 3 + _groupGap),
+                  Expanded(
+                    child: Text(l10n.statsColumnHarvestCaps, style: style),
+                  ),
+                ],
+              ),
       ),
     );
   }
@@ -136,12 +152,29 @@ class _MedalRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final l10n = WebLocalizations.of(context)!;
     final scheme = Theme.of(context).colorScheme;
-    final tones = Theme.of(context).extension<TextTones>()!;
     final placings = totals.placings;
     final raceCount = totals.volume.raceCount;
     final podiumRate = formatPercent(placings.podiumRaceCount, raceCount);
+    final starts = SizedBox(
+      width: _startsWidth,
+      child: Text(
+        '$raceCount',
+        style: numeralMicroStyle.copyWith(color: scheme.onSurface),
+      ),
+    );
+    final podiums = Text.rich(
+      TextSpan(
+        text: '${placings.podiumRaceCount}',
+        style: numeralMicroStyle.copyWith(color: scheme.onSurface),
+        children: [
+          TextSpan(
+            text: '  $podiumRate',
+            style: numeralCaptionStyle.copyWith(color: scheme.onSurfaceVariant),
+          ),
+        ],
+      ),
+    );
     return DecoratedBox(
       decoration: BoxDecoration(
         border: Border(top: topLine, bottom: line),
@@ -151,67 +184,104 @@ class _MedalRow extends StatelessWidget {
           horizontal: WebLayout.columnInset,
           vertical: 14,
         ),
-        child: Row(
-          children: [
-            SizedBox(width: _yearWidth, child: lead),
-            SizedBox(
-              width: _startsWidth,
-              child: Text(
-                '$raceCount',
-                style: numeralMicroStyle.copyWith(color: scheme.onSurface),
+        child: WebLayout.isPhone(context)
+            ? _PhoneGrid(
+                topLeft: lead,
+                topRight: Row(children: [starts, podiums]),
+                bottomLeft: _MedalCells(tally: placings.classPlacings),
+                bottomRight: _MedalCells(tally: placings.overallPlacings),
+              )
+            : Row(
+                children: [
+                  SizedBox(width: _yearWidth, child: lead),
+                  starts,
+                  SizedBox(width: _podiumWidth, child: podiums),
+                  _MedalCells(tally: placings.classPlacings),
+                  const SizedBox(width: _groupGap),
+                  _MedalCells(tally: placings.overallPlacings),
+                  const SizedBox(width: _groupGap),
+                  Expanded(
+                    child: _Harvest(placings: placings, isTotal: isTotal),
+                  ),
+                ],
               ),
-            ),
-            SizedBox(
-              width: _podiumWidth,
-              child: Text.rich(
-                TextSpan(
-                  text: '${placings.podiumRaceCount}',
-                  style: numeralMicroStyle.copyWith(color: scheme.onSurface),
-                  children: [
-                    TextSpan(
-                      text: '  $podiumRate',
-                      style: numeralCaptionStyle.copyWith(
-                        color: scheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-            _MedalCells(tally: placings.classPlacings),
-            const SizedBox(width: _groupGap),
-            _MedalCells(tally: placings.overallPlacings),
-            const SizedBox(width: _groupGap),
-            Expanded(
-              child: isTotal
-                  ? Text.rich(
-                      TextSpan(
-                        text: '${placings.podiumPlacings}',
-                        style: numeralSmallStyle.copyWith(
-                          color: scheme.onSurface,
-                        ),
-                        children: [
-                          TextSpan(
-                            text: ' ${l10n.statsHarvestTotal}',
-                            style: supportTextStyle.copyWith(color: tones.low),
-                          ),
-                        ],
-                      ),
-                    )
-                  : Wrap(
-                      spacing: 3,
-                      runSpacing: 3,
-                      children: [
-                        for (final medal in placings.harvest)
-                          SailMark(medal: medal, width: 8),
-                      ],
-                    ),
-            ),
-          ],
-        ),
       ),
     );
   }
+}
+
+/// Az év termése: a dobogós helyezések vitorlái, az összesítő sorban a
+/// számuk. Telefonon elmarad: ugyanazt mutatja, mint az érmek számai (ADR
+/// 0061 D9).
+class _Harvest extends StatelessWidget {
+  const _Harvest({required this.placings, required this.isTotal});
+
+  final SeasonPlacings placings;
+  final bool isTotal;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!isTotal) {
+      return Wrap(
+        spacing: 3,
+        runSpacing: 3,
+        children: [
+          for (final medal in placings.harvest)
+            SailMark(medal: medal, width: 8),
+        ],
+      );
+    }
+    final theme = Theme.of(context);
+    return Text.rich(
+      TextSpan(
+        text: '${placings.podiumPlacings}',
+        style: numeralSmallStyle.copyWith(color: theme.colorScheme.onSurface),
+        children: [
+          TextSpan(
+            text: ' ${WebLocalizations.of(context)!.statsHarvestTotal}',
+            style: supportTextStyle.copyWith(
+              color: theme.extension<TextTones>()!.low,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// Egy évsor telefonon: két sor, két egyforma féllel (ADR 0061 D9). A
+/// fejléc ugyanezt a rácsot kapja, így minden szám a saját címe alatt áll.
+class _PhoneGrid extends StatelessWidget {
+  const _PhoneGrid({
+    required this.topLeft,
+    required this.topRight,
+    required this.bottomLeft,
+    required this.bottomRight,
+  });
+
+  final Widget topLeft;
+  final Widget topRight;
+  final Widget bottomLeft;
+  final Widget bottomRight;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    spacing: 10,
+    children: [
+      Row(
+        children: [
+          Expanded(child: topLeft),
+          Expanded(child: topRight),
+        ],
+      ),
+      Row(
+        children: [
+          Expanded(child: bottomLeft),
+          Expanded(child: bottomRight),
+        ],
+      ),
+    ],
+  );
 }
 
 class _MedalCells extends StatelessWidget {

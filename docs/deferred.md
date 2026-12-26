@@ -781,6 +781,17 @@ A 2026-10-09–10-i tervezésből tudatosan kihagyott tételek.
   `WidgetsBindingObserver`-rel, widget-teszttel);
   `apps/phone/lib/app/app.dart`.
 
+## Webes archívum
+
+### Akadásmentes, 120 Hz-es görgetés telefonon
+- **Mi**: a Chrome androidon a lap saját rajzolását 60-ra korlátozza,
+  amint az ujj felemelkedik. Van rá kerülőút (egy worker üteme). Előtte
+  újra mérni kell a telefonon, a mostani javításokkal.
+- **Mikor**: a telefonos nézet szeletei után, felhasználói jelzésre.
+- **Miért halasztva**: az első javítások után nem lett szemre simább, és a
+  kerülőút nem dokumentált viselkedésre épül. A képernyők előbbre valók.
+- **Hivatkozás**: ADR 0062 D4.
+
 ---
 
 ## Done

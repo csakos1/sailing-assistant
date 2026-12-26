@@ -2,8 +2,8 @@
 
 ## Státusz
 
-Elfogadva — 2026-12-26. Implementálva: a `feature/web-smooth-scroll` ágon.
-Élesítve: még nem. A D4 nyitott.
+Elfogadva — 2026-12-26. Implementálva és élesítve: 2026-12-26, a `main`-ről
+(`3b1ff07`). A D4 elhalasztva (felhasználói döntés).
 
 A döntések egy része felhasználói döntés, más része Claude javaslata. A
 javaslatokat a pontok „(javaslat)" jelzéssel hordozzák.
@@ -89,6 +89,13 @@ Caddyfile nem változik. A CanvasKit közvetlen rajzolása sem jobb egyértelmű
 ### D5 — iPhone-on a cél az akadásmentes 60 (felhasználói döntés)
 
 A Safari weblapból nem oldható 120-ra.
+
+## Az élesítés után (2026-12-26)
+
+A felhasználó a telefonján nem vett észre javulást. A D2 és a D3 a
+fejlesztői gépen mért akadásokat megszüntette, de szemre a D4 korlátja
+maradt a meghatározó, vagy olyasmi, amit még nem mértünk. További mérés és
+optimalizálás későbbre kerül (`docs/deferred.md`).
 
 ## Következmények
 

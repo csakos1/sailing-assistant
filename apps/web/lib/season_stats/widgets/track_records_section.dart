@@ -38,16 +38,19 @@ class TrackRecordsSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tiles = _tilesOf(WebLocalizations.of(context)!);
+    // Az „ÉÉK / DDNy" három oszlopban levágódna (ADR 0061 D9).
+    final columns = WebLayout.isPhone(context) ? 2 : 3;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: WebLayout.columnInset),
       child: Column(
         children: [
-          for (var start = 0; start < tiles.length; start += 3)
+          for (var start = 0; start < tiles.length; start += columns)
             IntrinsicHeight(
               child: Row(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final (index, tile) in tiles.skip(start).take(3).indexed)
+                  for (final (index, tile)
+                      in tiles.skip(start).take(columns).indexed)
                     Expanded(
                       child: Padding(
                         padding: EdgeInsets.only(left: index == 0 ? 0 : 24),
@@ -153,10 +156,14 @@ class _TileView extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.baseline,
               textBaseline: TextBaseline.alphabetic,
               children: [
-                Text(
-                  value ?? missingValueLabel,
-                  style: numeralSmallStyle.copyWith(
-                    color: value == null ? tones.low : scheme.onSurface,
+                // Több, egyformán gyakori szélirány egy sorban nem fér el
+                // mindig (pl. „NyDNy / NyÉNy"): inkább törjön, mint levágódjon.
+                Flexible(
+                  child: Text(
+                    value ?? missingValueLabel,
+                    style: numeralSmallStyle.copyWith(
+                      color: value == null ? tones.low : scheme.onSurface,
+                    ),
                   ),
                 ),
                 // Hiányzó értéknél nincs mértékegység (ADR 0044 D29).

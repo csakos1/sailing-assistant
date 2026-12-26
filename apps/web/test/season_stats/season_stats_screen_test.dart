@@ -1,18 +1,12 @@
 import 'package:domain/domain.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:foretack_web/api/archive_api_client.dart';
-import 'package:foretack_web/app/api_providers.dart';
-import 'package:foretack_web/app/foretack_web_app.dart';
 import 'package:foretack_web/season_stats/widgets/medal_table.dart';
 import 'package:foretack_web/season_stats/widgets/season_overview_section.dart';
-import 'package:http/testing.dart';
 import 'package:race_archive_api/race_archive_api.dart';
 
-import '../polar/polar_fixtures.dart';
+import '../support/open_season_stats.dart';
 import '../support/sample_summaries.dart';
-import '../support/signed_in_session.dart';
 import 'season_fixtures.dart';
 
 // A teljes webes app: a naplobol nyitott Statisztika-kepernyo, valodi
@@ -57,39 +51,9 @@ void main() {
     ),
   ];
 
-  Future<void> openStatistics(WidgetTester tester) async {
-    tester.view
-      ..physicalSize = const Size(1280, 3000)
-      ..devicePixelRatio = 1;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(
-      ProviderScope(
-        overrides: [
-          signedInSession(),
-          archiveApiClientProvider.overrideWithValue(
-            ArchiveApiClient(
-              // A polar-szakaszok sajat teszte a season_polar_test; itt a
-              // szerveren nincs polar, hogy a szamaik ne keveredjenek.
-              MockClient(
-                (request) => request.url.path.startsWith('/api/polar')
-                    ? polarUnavailableResponse()
-                    : polarJson(encodeRaceSummaries(summaries)),
-              ),
-              baseUri: Uri.parse('http://localhost/'),
-            ),
-          ),
-        ],
-        child: const ForetackWebApp(),
-      ),
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Statisztika'));
-    await tester.pumpAndSettle();
-  }
-
   testWidgets('summarizes the newest year', (tester) async {
     // ACT
-    await openStatistics(tester);
+    await openSeasonStats(tester, races: summaries);
 
     // ASSERT
     for (final title in [
@@ -122,7 +86,7 @@ void main() {
 
   testWidgets('shows the medal table for every year', (tester) async {
     // ARRANGE
-    await openStatistics(tester);
+    await openSeasonStats(tester, races: summaries);
 
     // ACT
     await tester.tap(find.text('ÖSSZES'));
@@ -137,7 +101,7 @@ void main() {
 
   testWidgets('opens a year from the medal table', (tester) async {
     // ARRANGE
-    await openStatistics(tester);
+    await openSeasonStats(tester, races: summaries);
     await tester.tap(find.text('ÖSSZES'));
     await tester.pumpAndSettle();
 
@@ -157,7 +121,7 @@ void main() {
 
   testWidgets('shares the chosen year with the race log', (tester) async {
     // ARRANGE
-    await openStatistics(tester);
+    await openSeasonStats(tester, races: summaries);
 
     // ACT
     await tester.tap(find.text('2024'));
