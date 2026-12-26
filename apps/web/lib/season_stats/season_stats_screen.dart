@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foretack_ui/foretack_ui.dart';
 import 'package:foretack_web/app/web_app_bar.dart';
 import 'package:foretack_web/app/web_column.dart';
-import 'package:foretack_web/app/web_scroll_column.dart';
+import 'package:foretack_web/app/web_header_body.dart';
 import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:foretack_web/polar/polar_providers.dart';
 import 'package:foretack_web/polar/widgets/polar_season_section.dart';
@@ -72,11 +72,9 @@ class _SeasonStatsBody extends ConsumerWidget {
     final totals = stats.totals;
     final volume = totals.volume;
     _keepPolarAlive(ref);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
+    return WebHeaderBody(
+      header: [
         LogPeriodBand(view: stats.view),
-        // A csík fix a görgetett tartalom fölött, mint a naplón (L1).
         WebColumn(
           child: RaceLogStatsStrip(
             cells: [
@@ -95,15 +93,10 @@ class _SeasonStatsBody extends ConsumerWidget {
             ],
           ),
         ),
-        Expanded(
-          child: WebScrollColumn(
-            bottomPadding: 56,
-            children: stats.view.isAllYears
-                ? _allYearsSections(l10n, ref)
-                : _yearSections(context, l10n),
-          ),
-        ),
       ],
+      children: stats.view.isAllYears
+          ? _allYearsSections(l10n, ref)
+          : _yearSections(context, l10n),
     );
   }
 

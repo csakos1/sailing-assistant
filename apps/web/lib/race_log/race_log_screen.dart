@@ -5,7 +5,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:foretack_ui/foretack_ui.dart';
 import 'package:foretack_web/app/web_app_bar.dart';
 import 'package:foretack_web/app/web_column.dart';
-import 'package:foretack_web/app/web_scroll_column.dart';
+import 'package:foretack_web/app/web_header_body.dart';
+import 'package:foretack_web/app/web_layout.dart';
 import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:foretack_web/race_detail/race_detail_screen.dart';
 import 'package:foretack_web/race_log/log_view_mode.dart';
@@ -29,6 +30,9 @@ import 'package:race_archive_api/race_archive_api.dart';
 /// Fentről lefelé: az AppBar, a 7c évsáv, a phone stat-csíkja, majd a
 /// hónapokra bontott lista a phone sorával (nap és név), vagy a táblázat.
 /// Az „összes év" választásnál a hónapok fölé évfejléc kerül (14w).
+///
+/// Telefonon csak lista van, és az AppBar alatti fejléc a listával együtt
+/// görög (ADR 0061 D4, D5).
 ///
 /// A `WebLocalizations.of(context)!` biztonságos: a `MaterialApp`
 /// regisztrálja a delegátorokat.
@@ -80,54 +84,58 @@ class _RaceLogBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final l10n = WebLocalizations.of(context)!;
     final totals = view.totals;
+    final isPhone = WebLayout.isPhone(context);
     final mode = ref.watch(logViewModeProvider);
-    final sort = ref.watch(raceTableSortProvider);
+    final header = [
+      const YearbookButton(),
+      LogPeriodBand(
+        view: view,
+        // A nézetváltó a listát vezérli, ezért a lista fején áll (ADR
+        // 0048 Addendum 8 Q2); az állása megmarad (K26). Telefonon csak
+        // lista van (ADR 0061 D4).
+        trailing: isPhone
+            ? null
+            : LogViewToggle(
+                mode: mode,
+                onChanged: (selected) =>
+                    ref.read(logViewModeProvider.notifier).mode = selected,
+              ),
+      ),
+      WebColumn(
+        child: RaceLogStatsStrip(
+          cells: [
+            (
+              label: l10n.logStatTimeCaps,
+              measured: measureHours(totals.timeOnWater),
+            ),
+            (
+              label: l10n.logStatDistanceCaps,
+              measured: measureDistance(totals.distanceMeters),
+            ),
+            (
+              label: l10n.logStatRecordCaps,
+              measured: measureKnots(totals.maxSpeedMps),
+            ),
+          ],
+        ),
+      ),
+    ];
 
+    if (isPhone || mode == LogViewMode.list) {
+      return WebHeaderBody(header: header, children: _rows(context, l10n));
+    }
+    final sort = ref.watch(raceTableSortProvider);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const YearbookButton(),
-        LogPeriodBand(
-          view: view,
-          // A nézetváltó a listát vezérli, ezért a lista fején áll (ADR
-          // 0048 Addendum 8 Q2); az állása megmarad (K26).
-          trailing: LogViewToggle(
-            mode: mode,
-            onChanged: (selected) =>
-                ref.read(logViewModeProvider.notifier).mode = selected,
-          ),
-        ),
-        WebColumn(
-          child: RaceLogStatsStrip(
-            cells: [
-              (
-                label: l10n.logStatTimeCaps,
-                measured: measureHours(totals.timeOnWater),
-              ),
-              (
-                label: l10n.logStatDistanceCaps,
-                measured: measureDistance(totals.distanceMeters),
-              ),
-              (
-                label: l10n.logStatRecordCaps,
-                measured: measureKnots(totals.maxSpeedMps),
-              ),
-            ],
-          ),
-        ),
+        ...header,
         Expanded(
-          child: switch (mode) {
-            LogViewMode.list => WebScrollColumn(
-              bottomPadding: 56,
-              children: _rows(context, l10n),
-            ),
-            LogViewMode.table => RaceTable(
-              items: raceTableItemsOf(view, sort),
-              sort: sort,
-              onSortTap: ref.read(raceTableSortProvider.notifier).tapColumn,
-              onOpen: (summary) => _openDetail(context, summary),
-            ),
-          },
+          child: RaceTable(
+            items: raceTableItemsOf(view, sort),
+            sort: sort,
+            onSortTap: ref.read(raceTableSortProvider.notifier).tapColumn,
+            onOpen: (summary) => _openDetail(context, summary),
+          ),
         ),
       ],
     );
