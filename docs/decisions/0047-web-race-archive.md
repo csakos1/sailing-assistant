@@ -1026,3 +1026,44 @@ Az S6 nem változtat viselkedést, ezért ezek `feat`-ként az S7-ben jönnek:
 A formázók magyar tizedesvesszőt és rögzített mértékegységeket adnak
 (`ó`, `p`, `kn`, `km`). Változatlanul költöznek. Egy angol változathoz
 locale-függő formázás kell, ez nem része v1-nek.
+
+## Addendum 6 — Ikon a böngészőfülön (2026-12-26)
+
+Az archívumnak nem volt ikonja, az évkönyv lapjain (ADR 0059) pedig ki
+volt kapcsolva. Két nyitott lap így a fülsoron nem különbözött.
+
+### G1 — Két külön ikon (felhasználói döntés)
+
+- **Archívum:** az app-ikon változatlan rajza (S3c), a launcher által
+  mutatott középső 72 egység.
+- **Évkönyv:** a hajótest „L" betűje az évkönyv narancsán, hogy két
+  nyitott fül közt azonnal látsszon a különbség.
+- **Lekerekített sarok** mindkettőn. A sugár 22%, mint az iOS ikonjain
+  (javaslat).
+- **Elvetve:** egy kis méretre egyszerűsített rajz. 16 px-en az app-ikon
+  vízsávjai összemosódnak, de a felhasználó az app ikonját akarja látni;
+  a nagy felbontású kijelzők a fülre 32 px-es képet rajzolnak.
+
+### G2 — Fájlok és hivatkozások (javaslat)
+
+| Fájl | Kinek |
+|---|---|
+| `favicon.svg` | Chrome, Firefox |
+| `favicon.ico` (16, 32, 48 px) | Safari és a régebbi böngészők |
+| `apple-touch-icon.png` (180 px) | az iPhone kezdőképernyője; teli négyzet, mert az iOS maga kerekíti le |
+
+- Az `apps/web/web/` gyökerében vannak, a `flutter build web` a kiadásba
+  másolja őket. A Caddy belépés nélkül adja ki, módosítás nem kell.
+- **Az ICO hivatkozásán méret áll** (`sizes="48x48"`). Nélküle a Chrome az
+  SVG helyett az ICO-t választja (kipróbálva, Chrome, 2026-12-26).
+- **Előállítás:** `tools/web_icons/build_web_icons.py`, az
+  `app-icon.svg`-ből. Ha az app-ikon változik, újra kell futtatni.
+- **`theme-color`:** a fejléc színe (`#111823`). Az androidos Chrome
+  ezzel festi a címsávot; az iOS 26 Safarija figyelmen kívül hagyja.
+- **Manifest nincs:** a kezdőképernyőre tett lap így is ikont kap, csak
+  a böngészőben nyílik, nem külön ablakban.
+
+### G3 — Az évkönyv ikonja a repón kívül van
+
+Az évkönyv tartalma nem része a repónak (ADR 0059 D1). Ugyanez a három
+fájl a csomagja gyökerében áll, a lapok relatív úttal hivatkoznak rájuk.
