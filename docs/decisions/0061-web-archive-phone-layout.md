@@ -3,8 +3,8 @@
 ## Státusz
 
 Elfogadva — 2026-12-26. Implementálás alatt, a „Szeletek" sorrendjében.
-A T1–T4 élesítve: 2026-12-26, a `main`-ről (`3b1ff07`). A T5 kész a
-`feature/web-mobile-stats` ágon.
+A T1–T4 élesítve: 2026-12-26, a `main`-ről (`3b1ff07`). A T5 a `main`-en
+(`aaf2413`), a T6 kész a `feature/web-mobile-polar` ágon.
 
 A döntések egy része felhasználói döntés, más része Claude javaslata. A
 javaslatokat a pontok „(javaslat)" jelzéssel hordozzák.
@@ -258,3 +258,23 @@ javaslatok.
   oszlopban sem fér egy sorba; ilyenkor két sorba törik. A széles nézetben
   is így viselkedik, ott eddig levágódott volna.
 - **A polár-táblázat** a T6-ig a mai elrendezésével látszik.
+
+## Addendum 5 — A T6 kódjának részletei (2026-12-26)
+
+A polár-táblázat telefonon a jóváhagyott kép („A" változat) szerint készült
+(D10).
+
+- **Külön widget:** a `PolarTable` telefonon a `PolarPhoneTable`-t adja
+  vissza. A sorok tartalma (`PolarTableLine`) közös, így a két nézet
+  szövege nem válhat szét; a széles rács nem változott.
+- **A dátum marad** (felhasználói döntés a képről): a név sorában, a jobb
+  szélen. A közelítő verseny jele (≈) elé kerül.
+- **A mini sáv kimarad** (felhasználói döntés a képről): a „90% felett"
+  számként is ott áll.
+- **A menetidő kimarad** (javaslat): a D10 három számot kér, a menetidő a
+  részletezőn látszik.
+- **Mutatók nélkül** a számok helyén az ok áll („kevés adat", „még nincs
+  számolva"); ha nincs ok, három hiányjel.
+- **Az összesítők** neve a bal szélen kezdődik, a számaik a többi sor
+  oszlopaiban állnak.
+- **A magyarázó súgók** (RANG, ≈) telefonon hosszú nyomásra jönnek elő.

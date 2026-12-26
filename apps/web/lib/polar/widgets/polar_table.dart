@@ -3,6 +3,7 @@ import 'package:foretack_ui/foretack_ui.dart';
 import 'package:foretack_web/app/web_layout.dart';
 import 'package:foretack_web/l10n/web_localizations.dart';
 import 'package:foretack_web/polar/polar_formatters.dart';
+import 'package:foretack_web/polar/widgets/polar_phone_table.dart';
 import 'package:foretack_web/polar/widgets/polar_share_bar.dart';
 import 'package:foretack_web/polar/widgets/polar_table_line.dart';
 import 'package:foretack_web/polar/widgets/polar_table_metrics.dart';
@@ -15,7 +16,7 @@ import 'package:race_archive_api/race_archive_api.dart';
 /// Kétszintű fejléc („POLÁR %", „AZ IDŐ %"), soronként két sor: a
 /// számok, alattuk a menetidő és a két arány mini sávja. Az összesítő
 /// sorok egy erősebb vonal alatt állnak. A rács a tartalom szélességéből
-/// dönt (W3).
+/// dönt (W3). Telefonon a `PolarPhoneTable` áll a helyén (ADR 0061 D10).
 ///
 /// A `WebLocalizations.of(context)!` és a `TextTones` biztonságos: a
 /// `MaterialApp` és a `foretackTheme` regisztrálja őket.
@@ -38,24 +39,37 @@ class PolarTable extends StatelessWidget {
   final bool isYearTable;
 
   @override
-  Widget build(BuildContext context) => LayoutBuilder(
-    builder: (context, constraints) {
-      final metrics = PolarTableMetrics.forWidth(
-        constraints.maxWidth - 2 * WebLayout.columnInset,
+  Widget build(BuildContext context) {
+    if (WebLayout.isPhone(context)) {
+      return PolarPhoneTable(
+        lines: lines,
+        totals: totals,
+        isYearTable: isYearTable,
       );
-      final scheme = Theme.of(context).colorScheme;
-      return Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          _Header(metrics: metrics, isYearTable: isYearTable),
-          for (final line in lines) _LineView(line: line, metrics: metrics),
-          if (totals.isNotEmpty) ...[
-            SizedBox(height: 1, child: ColoredBox(color: scheme.outline)),
-            for (final line in totals) _LineView(line: line, metrics: metrics),
-          ],
-        ],
-      );
-    },
+    }
+    return LayoutBuilder(
+      builder: (context, constraints) => _wide(
+        context,
+        PolarTableMetrics.forWidth(
+          constraints.maxWidth - 2 * WebLayout.columnInset,
+        ),
+      ),
+    );
+  }
+
+  Widget _wide(BuildContext context, PolarTableMetrics metrics) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      _Header(metrics: metrics, isYearTable: isYearTable),
+      for (final line in lines) _LineView(line: line, metrics: metrics),
+      if (totals.isNotEmpty) ...[
+        SizedBox(
+          height: 1,
+          child: ColoredBox(color: Theme.of(context).colorScheme.outline),
+        ),
+        for (final line in totals) _LineView(line: line, metrics: metrics),
+      ],
+    ],
   );
 }
 
