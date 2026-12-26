@@ -5665,7 +5665,8 @@ A 14. kör hexáinak token-leképezése az ADR 0048 Addendum 1 G7-ben van.
   `beforeunload` figyelmeztet mentetlen szerkesztésnél és futó
   feltöltésnél.
 - A görgethető felület az ablak teljes szélessége, a tartalom az
-  oszlopban marad (`WebScrollColumn`). A hivatalos idők másodperccel is
+  oszlopban marad (`WebScrollColumn`). A lapok előre felépülnek, hogy
+  görgetés közben ne kelljen építeni (ADR 0062 D2). A hivatalos idők másodperccel is
   megadhatók és látszanak (ADR 0048 Addendum 5 L1–L2).
 - A táblázat (K25–K32): a napló második nézete, `[Lista | Táblázat]`
   váltóval. A `two_dimensional_scrollables` `TableView`-ja adja a

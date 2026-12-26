@@ -13,7 +13,8 @@ import 'package:foretack_web/app/web_column.dart';
 /// A [header] elemei a lista tetején, vele együtt görögnek, de az ablak
 /// teljes szélességét kapják: a saját hátterük így szélétől széléig ér.
 ///
-/// A lista lusta: a gyerekeket csak a látható tartományban rendereli.
+/// A lista a látható részen túl is felépíti a gyerekeit
+/// ([prebuiltExtent]), de csak a láthatókat rajzolja.
 class WebScrollColumn extends StatelessWidget {
   /// Görgethető oszlop a [children] körül, fölötte a [header] elemeivel,
   /// alul [bottomPadding] térrel.
@@ -23,6 +24,15 @@ class WebScrollColumn extends StatelessWidget {
     this.bottomPadding = 0,
     super.key,
   });
+
+  /// Ennyi képpontnyi tartalom épül fel előre a látható rész alatt és
+  /// fölött (ADR 0062 D2).
+  ///
+  /// Egy szakasz, például a polár-táblázat, egyetlen gyerek. Ha görgetés
+  /// közben épülne fel, egy képkocka alatt kellene elkészülnie, és a lap
+  /// láthatóan megakadna. A részletező és a Statisztika telefonon is
+  /// rövidebb ennél, így ott görgetés közben semmi nem épül.
+  static const double prebuiltExtent = 4000;
 
   /// Az oszlop fölötti, teljes szélességű elemek, fentről lefelé.
   final List<Widget> header;
@@ -36,6 +46,7 @@ class WebScrollColumn extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ListView(
+    cacheExtent: prebuiltExtent,
     padding: EdgeInsets.only(bottom: bottomPadding),
     children: [
       ...header,

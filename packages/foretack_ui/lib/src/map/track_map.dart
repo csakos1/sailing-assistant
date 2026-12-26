@@ -6,8 +6,9 @@ import 'package:latlong2/latlong.dart';
 
 /// A vitorlazott track + a palya bojai online OSM-terkep felett (ADR 0035 +
 /// ADR 0034 Addendum 3/4). A track sebesseg szerint szinezett: szakaszonkenti
-/// [Polyline]-ok, a szomszedos azonos-savu szakaszok run-merge-elve (A4-D4); a
-/// szin a [colorForTrackSpeed] savjabol jon. A bojak szamozott [Marker]-ek; a
+/// [Polyline]-ok, a szomszedos azonos-savu szakaszok run-merge-elve (A4-D4), es
+/// szin szerint csoportositva (ADR 0062 D3); a szin a [colorForTrackSpeed]
+/// savjabol jon. A bojak szamozott [Marker]-ek; a
 /// nezet a track (+ bojak) befoglalo-dobozara illeszt ([CameraFit.bounds]).
 /// Pozicio nelkul az [emptyLabel] ures-allapotot mutat (A3-D5).
 ///
@@ -241,6 +242,11 @@ class _TrackMapState extends State<TrackMap> {
   /// pontja sebesseg-savjanak szinevel, a szomszedos azonos-szinu szakaszokat
   /// egyetlen [Polyline]-ba vonva (run-merge, A4-D4). Igy a [Polyline]-ok
   /// szama a sav-valtasoke, nem a pontoke.
+  ///
+  /// Az azonos szinuek egymas utan allnak: a `flutter_map` festoje az egymast
+  /// koveto, azonos stilusu vonalakat egyetlen rajzhivasba vonja. Ingadozo
+  /// sebessegnel igy tobb szaz rajzhivas helyett legfeljebb savonkent egy jut
+  /// egy kepkockara, ami a weben gorgeteskor szamit (ADR 0062 D3).
   List<Polyline> _buildSpeedPolylines(List<LatLng> latLng) {
     final segmentCount = latLng.length - 1;
     if (segmentCount < 1) return const <Polyline>[];
@@ -248,22 +254,25 @@ class _TrackMapState extends State<TrackMap> {
       for (var i = 0; i < segmentCount; i++)
         colorForTrackSpeed(widget.points[i].sogMps),
     ];
-    final polylines = <Polyline>[];
+    final polylinesByColor = <Color, List<Polyline>>{};
     var runStart = 0;
     for (var j = 1; j <= segmentCount; j++) {
       // A run lezar, ha a szin valt vagy elertuk a track veget. A [runStart,
       // j) szakaszok a [runStart..j] pontokat fedik -> sublist(runStart, j+1).
       if (j == segmentCount || segmentColors[j] != segmentColors[runStart]) {
-        polylines.add(
-          Polyline(
-            points: latLng.sublist(runStart, j + 1),
-            color: segmentColors[runStart],
-            strokeWidth: 4,
-          ),
-        );
+        final color = segmentColors[runStart];
+        polylinesByColor
+            .putIfAbsent(color, () => [])
+            .add(
+              Polyline(
+                points: latLng.sublist(runStart, j + 1),
+                color: color,
+                strokeWidth: 4,
+              ),
+            );
         runStart = j;
       }
     }
-    return polylines;
+    return [for (final group in polylinesByColor.values) ...group];
   }
 }

@@ -60,4 +60,16 @@ void main() {
     expect(tester.getSize(child).width, WebLayout.columnMaxWidth);
     expect(tester.getTopLeft(child).dx, sideGap);
   });
+
+  testWidgets('builds the content below the window in advance', (
+    tester,
+  ) async {
+    // ACT
+    await pumpColumn(tester);
+
+    // ASSERT: az utolso elem 2900 px melyen van, es mar all, de nem latszik
+    const last = ValueKey(29);
+    expect(find.byKey(last), findsNothing);
+    expect(find.byKey(last, skipOffstage: false), findsOneWidget);
+  });
 }

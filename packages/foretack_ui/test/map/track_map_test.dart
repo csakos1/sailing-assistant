@@ -26,6 +26,21 @@ void main() {
     return tester.pumpWidget(MaterialApp(home: Scaffold(body: body)));
   }
 
+  // A TestWidgetsFlutterBinding SZANDEKOSAN 400-azza az osszes HTTP-kerest,
+  // tehat a tile-hiany a tesztkornyezet definicioja, nem hiba. Minden mas
+  // kivetel tovabbra is buktat. (Kanonikus minta, ADR 0036 F1-S2.)
+  void ignoreTileLoadErrors() {
+    final originalOnError = FlutterError.onError;
+    FlutterError.onError = (details) {
+      final isTileFailure =
+          details.library == 'image resource service' ||
+          details.exception.toString().contains('tile.openstreetmap.org');
+      if (isTileFailure) return;
+      originalOnError?.call(details);
+    };
+    addTearDown(() => FlutterError.onError = originalOnError);
+  }
+
   testWidgets('a default magassag 220 marad', (tester) async {
     // ARRANGE + ACT
     await pumpMap(tester, emptyMap);
@@ -60,6 +75,37 @@ void main() {
     expect(find.text(emptyLabel), findsOneWidget);
   });
 
+  testWidgets('az azonos szinu szakaszok egymas utan allnak', (tester) async {
+    // ARRANGE: a sebesseg ket sav kozott ingadozik, vegig savot valtva
+    ignoreTileLoadErrors();
+    const slow = 2.0;
+    const fast = 3.0;
+    final points = [
+      for (var i = 0; i < 9; i++)
+        TrackPoint(
+          position: Coordinate(latitude: 46.9 + i / 1000, longitude: 18),
+          sogMps: i.isEven ? slow : fast,
+        ),
+    ];
+
+    // ACT
+    await pumpMap(
+      tester,
+      TrackMap(points: points, marks: const [], emptyLabel: emptyLabel),
+    );
+    await tester.pump();
+
+    // ASSERT: mind a nyolc szakasz megvan, szinenkent egy tombben, mert a
+    // flutter_map csak az egymast koveto vonalakat vonja ossze (ADR 0062 D3)
+    final layer = tester.widget<PolylineLayer>(find.byType(PolylineLayer));
+    expect(layer.polylines.map((line) => line.color), [
+      for (var i = 0; i < 4; i++) colorForTrackSpeed(slow),
+      for (var i = 0; i < 4; i++) colorForTrackSpeed(fast),
+    ]);
+
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   group('a kamera ujrailleszt a viewport meretvaltozasakor', () {
     // Szandekosan MAGAS (eszak-deli) fixtura-track: allo hosztban a fit a
     // magassagra szorit, es ugyanazzal a zoommal fekvo hosztba forgatva a
@@ -80,21 +126,6 @@ void main() {
       for (final c in <Coordinate>[south, middle, north])
         LatLng(c.latitude, c.longitude),
     ];
-
-    // A TestWidgetsFlutterBinding SZANDEKOSAN 400-azza az osszes HTTP-kerest,
-    // tehat a tile-hiany a tesztkornyezet definicioja, nem hiba. Minden mas
-    // kivetel tovabbra is buktat. (Kanonikus minta, ADR 0036 F1-S2.)
-    void ignoreTileLoadErrors() {
-      final originalOnError = FlutterError.onError;
-      FlutterError.onError = (details) {
-        final isTileFailure =
-            details.library == 'image resource service' ||
-            details.exception.toString().contains('tile.openstreetmap.org');
-        if (isTileFailure) return;
-        originalOnError?.call(details);
-      };
-      addTearDown(() => FlutterError.onError = originalOnError);
-    }
 
     Future<void> pumpViewport(
       WidgetTester tester, {
